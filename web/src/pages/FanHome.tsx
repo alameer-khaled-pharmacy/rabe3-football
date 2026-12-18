@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/Auth';
 import { Badge, Button, Card, Empty, Input, Spinner, TeamLogo, useToast } from '../components/ui';
 import { fmtDate, fmtTime } from '../lib/format';
+import { initNotifications, notificationsSupported, sendTestNotification, syncMatchReminders } from '../lib/notify';
 
 interface ExtTeam { id: string; name: string; crest: string | null }
 interface ExtMatch {
@@ -67,8 +68,12 @@ export default function FanHome() {
         supabase.from('ext_matches').select('*').or(`home_team_id.eq.${fav.id},away_team_id.eq.${fav.id}`).order('utc_date').limit(60),
         supabase.from('provider_sync').select('last_success_at,status').eq('id', 'football-data:matches').maybeSingle(),
       ]);
-      setMatches((ms.data as ExtMatch[]) ?? []);
+      const rows = (ms.data as ExtMatch[]) ?? [];
+      setMatches(rows);
       setFreshness((fresh.data as { last_success_at: string | null; status: string | null }) ?? null);
+      if (notificationsSupported()) {
+        void initNotifications().then(() => syncMatchReminders(rows));
+      }
     })();
   }, [fav]);
 
@@ -230,6 +235,15 @@ export default function FanHome() {
             : 'لسه مفيش تحديث ناجح من مزود البيانات.'}
           {' '}النتايج على الخطة المجانية بتوصل متأخرة، مش لحظية.
         </p>
+        {notificationsSupported() ? (
+          <div className="row wrap mt">
+            <Button size="sm" variant="ghost" onClick={async () => {
+              const ok = await sendTestNotification();
+              push(ok ? 'هنبعتلك إشعار تجريبي بعد ٨ ثواني' : 'مقدرتش أجدول الإشعار', ok ? 'ok' : 'error');
+            }}>جرّب الإشعار</Button>
+            <small className="muted">التنبيهات بتوصل على الموبايل حتى لو التطبيق مقفول.</small>
+          </div>
+        ) : null}
       </Card>
 
       <div className="row wrap">

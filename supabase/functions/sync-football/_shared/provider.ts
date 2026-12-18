@@ -126,7 +126,7 @@ export class FootballDataOrg implements MatchProvider {
 function mapMatch(m: any): ProviderMatch {
   return {
     id: String(m.id),
-    competitionId: String(m.competition?.id ?? ''),
+    competitionId: String(m.competition?.code ?? m.competition?.id ?? ''),
     competitionName: m.competition?.name ?? '',
     seasonStart: m.season?.startDate ? Number(String(m.season.startDate).slice(0, 4)) : null,
     matchday: m.matchday ?? null,
