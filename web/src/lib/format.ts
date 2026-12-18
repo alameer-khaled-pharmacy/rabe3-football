@@ -1,6 +1,22 @@
-const dateFmt = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
-const dateShort = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'short' });
-const timeFmt = new Intl.DateTimeFormat('ar-EG', { hour: 'numeric', minute: '2-digit', hour12: true });
+export const CAIRO = 'Africa/Cairo';
+const dateFmt = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', timeZone: CAIRO });
+const dateShort = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'short', timeZone: CAIRO });
+const timeFmt = new Intl.DateTimeFormat('ar-EG', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: CAIRO });
+const dayKeyFmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: CAIRO });
+
+export function dayKey(value: string | Date) {
+  const d = typeof value === 'string' ? new Date(value) : value;
+  if (Number.isNaN(d.getTime())) return '';
+  return dayKeyFmt.format(d);
+}
+
+export function teamPrimary(name: string, nameAr?: string | null) {
+  return nameAr && nameAr.trim() ? nameAr : name;
+}
+
+export function teamSecondary(name: string, nameAr?: string | null) {
+  return nameAr && nameAr.trim() ? name : '';
+}
 
 export function fmtDate(value?: string | null) {
   if (!value) return '—';
@@ -22,9 +38,7 @@ export function fmtTime(value?: string | null) {
 }
 export function isToday(value?: string | null) {
   if (!value) return false;
-  const d = new Date(value);
-  const n = new Date();
-  return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+  return dayKey(value) === dayKey(new Date());
 }
 export function dayRange(offsetDays = 0) {
   const start = new Date();

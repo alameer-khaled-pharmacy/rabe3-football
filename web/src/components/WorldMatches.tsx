@@ -2,26 +2,37 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Card, Empty, TeamLogo } from './ui';
-import { fmtTime } from '../lib/format';
+import { dayKey, fmtTime, teamPrimary, teamSecondary } from '../lib/format';
 
 interface M {
   id: string; competition_id: string; competition_name: string; utc_date: string; status: string;
-  home_team_name: string; home_team_crest: string | null;
-  away_team_name: string; away_team_crest: string | null;
+  home_team_id: string; home_team_name: string; home_team_crest: string | null;
+  away_team_id: string; away_team_name: string; away_team_crest: string | null;
   home_score: number | null; away_score: number | null;
 }
 
-const sameDay = (a: Date, b: Date) =>
-  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const sameDay = (a: Date, b: Date) => dayKey(a) === dayKey(b);
 
 export default function WorldMatches() {
   const [today, setToday] = useState<M[]>([]);
   const [next, setNext] = useState<M[]>([]);
+  const [arTeams, setArTeams] = useState<Record<string, string>>({});
+  const [arComps, setArComps] = useState<Record<string, string>>({});
 
   useEffect(() => {
     (async () => {
       const from = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
       const to = new Date(Date.now() + 8 * 24 * 3600 * 1000).toISOString();
+      const [teamsRes, compsRes] = await Promise.all([
+        supabase.from('ext_teams').select('id,name_ar').not('name_ar', 'is', null),
+        supabase.from('ext_competitions').select('id,name_ar').not('name_ar', 'is', null),
+      ]);
+      const tmap: Record<string, string> = {};
+      for (const t of (teamsRes.data ?? []) as { id: string; name_ar: string }[]) tmap[t.id] = t.name_ar;
+      setArTeams(tmap);
+      const cmap: Record<string, string> = {};
+      for (const c of (compsRes.data ?? []) as { id: string; name_ar: string }[]) cmap[c.id] = c.name_ar;
+      setArComps(cmap);
       const { data } = await supabase
         .from('ext_matches')
         .select('*')
@@ -39,7 +50,12 @@ export default function WorldMatches() {
   const row = (m: M) => (
     <Link key={m.id} to={`/competitions/${m.competition_id}`} className="match-row" style={{ color: 'inherit' }}>
       <div className="team home">
-        <span style={{ textAlign: 'right' }}>{m.home_team_name}</span>
+        <span className="team-name" style={{ alignItems: 'flex-end' }}>
+          <span className="ar">{teamPrimary(m.home_team_name, arTeams[m.home_team_id])}</span>
+          {teamSecondary(m.home_team_name, arTeams[m.home_team_id]) ? (
+            <span className="en">{teamSecondary(m.home_team_name, arTeams[m.home_team_id])}</span>
+          ) : null}
+        </span>
         <TeamLogo name={m.home_team_name} url={m.home_team_crest} />
       </div>
       <div style={{ textAlign: 'center' }}>
@@ -49,9 +65,14 @@ export default function WorldMatches() {
       </div>
       <div className="team away">
         <TeamLogo name={m.away_team_name} url={m.away_team_crest} />
-        <span>{m.away_team_name}</span>
+        <span className="team-name">
+          <span className="ar">{teamPrimary(m.away_team_name, arTeams[m.away_team_id])}</span>
+          {teamSecondary(m.away_team_name, arTeams[m.away_team_id]) ? (
+            <span className="en">{teamSecondary(m.away_team_name, arTeams[m.away_team_id])}</span>
+          ) : null}
+        </span>
       </div>
-      <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--muted)' }}>{m.competition_name}</div>
+      <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--muted)' }}>{arComps[m.competition_id] ?? m.competition_name}</div>
     </Link>
   );
 

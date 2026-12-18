@@ -2,19 +2,19 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Card, Empty, Spinner, TeamLogo } from '../components/ui';
-import { fmtDate, fmtTime } from '../lib/format';
+import { fmtDate, fmtTime, teamPrimary, teamSecondary } from '../lib/format';
 
 interface Match {
   id: string; utc_date: string; status: string; matchday: number | null;
-  home_team_name: string; home_team_crest: string | null;
-  away_team_name: string; away_team_crest: string | null;
+  home_team_id: string; home_team_name: string; home_team_crest: string | null;
+  away_team_id: string; away_team_name: string; away_team_crest: string | null;
   home_score: number | null; away_score: number | null;
 }
 interface Standing {
   position: number; team_id: string; team_name: string; team_crest: string | null;
   played: number; won: number; drawn: number; lost: number; goal_difference: number; points: number;
 }
-interface Comp { name: string; emblem: string | null; area_name: string | null }
+interface Comp { name: string; name_ar: string | null; emblem: string | null; area_name: string | null }
 
 export default function CompetitionDetail() {
   const { id } = useParams<{ id: string }>();
@@ -22,15 +22,20 @@ export default function CompetitionDetail() {
   const [matches, setMatches] = useState<Match[]>([]);
   const [table, setTable] = useState<Standing[]>([]);
   const [loading, setLoading] = useState(true);
+  const [ar, setAr] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (!id) return;
     (async () => {
-      const [c, m, s] = await Promise.all([
-        supabase.from('ext_competitions').select('name,emblem,area_name').eq('id', id).maybeSingle(),
+      const [c, m, s, t] = await Promise.all([
+        supabase.from('ext_competitions').select('name,name_ar,emblem,area_name').eq('id', id).maybeSingle(),
         supabase.from('ext_matches').select('*').eq('competition_id', id).order('utc_date').limit(120),
         supabase.from('ext_standings').select('*').eq('competition_id', id).order('position').limit(40),
+        supabase.from('ext_teams').select('id,name_ar').not('name_ar', 'is', null),
       ]);
+      const map: Record<string, string> = {};
+      for (const row of (t.data ?? []) as { id: string; name_ar: string }[]) map[row.id] = row.name_ar;
+      setAr(map);
       setComp((c.data as Comp) ?? null);
       setMatches((m.data as Match[]) ?? []);
       setTable((s.data as Standing[]) ?? []);
@@ -47,7 +52,10 @@ export default function CompetitionDetail() {
   const row = (m: Match) => (
     <div key={m.id} className="match-row">
       <div className="team home">
-        <span style={{ textAlign: 'right' }}>{m.home_team_name}</span>
+        <span className="team-name" style={{ alignItems: 'flex-end' }}>
+          <span className="ar">{teamPrimary(m.home_team_name, ar[m.home_team_id])}</span>
+          {teamSecondary(m.home_team_name, ar[m.home_team_id]) ? <span className="en">{m.home_team_name}</span> : null}
+        </span>
         <TeamLogo name={m.home_team_name} url={m.home_team_crest} />
       </div>
       <div style={{ textAlign: 'center' }}>
@@ -58,7 +66,10 @@ export default function CompetitionDetail() {
       </div>
       <div className="team away">
         <TeamLogo name={m.away_team_name} url={m.away_team_crest} />
-        <span>{m.away_team_name}</span>
+        <span className="team-name">
+          <span className="ar">{teamPrimary(m.away_team_name, ar[m.away_team_id])}</span>
+          {teamSecondary(m.away_team_name, ar[m.away_team_id]) ? <span className="en">{m.away_team_name}</span> : null}
+        </span>
       </div>
       {m.matchday ? <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--muted)' }}>جولة {m.matchday}</div> : null}
     </div>
@@ -70,7 +81,7 @@ export default function CompetitionDetail() {
         <div className="row" style={{ gap: 12 }}>
           {comp?.emblem ? <TeamLogo name={comp.name} url={comp.emblem} /> : null}
           <div>
-            <h1 style={{ margin: 0 }}>{comp?.name ?? 'البطولة'}</h1>
+            <h1 style={{ margin: 0 }}>{comp?.name_ar ?? comp?.name ?? 'البطولة'}</h1>
             <small style={{ color: 'rgba(255,255,255,.75)' }}>{comp?.area_name ?? ''}</small>
           </div>
         </div>
@@ -96,7 +107,7 @@ export default function CompetitionDetail() {
                 {table.map((r) => (
                   <tr key={r.team_id}>
                     <td>{r.position}</td>
-                    <td className="team-cell"><span className="row" style={{ gap: 8 }}><TeamLogo name={r.team_name} url={r.team_crest} />{r.team_name}</span></td>
+                    <td className="team-cell"><span className="row" style={{ gap: 8 }}><TeamLogo name={r.team_name} url={r.team_crest} /><span className="team-name"><span className="ar">{teamPrimary(r.team_name, ar[r.team_id])}</span>{teamSecondary(r.team_name, ar[r.team_id]) ? <span className="en">{r.team_name}</span> : null}</span></span></td>
                     <td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td>
                     <td>{r.goal_difference > 0 ? `+${r.goal_difference}` : r.goal_difference}</td>
                     <td style={{ fontWeight: 900 }}>{r.points}</td>

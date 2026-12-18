@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Card, Empty, Spinner, TeamLogo } from '../components/ui';
 
-interface Comp { id: string; name: string; code: string | null; area_name: string | null; emblem: string | null }
+interface Comp { id: string; name: string; name_ar: string | null; code: string | null; area_name: string | null; emblem: string | null }
 
 export default function Competitions() {
   const [comps, setComps] = useState<Comp[]>([]);
@@ -13,7 +13,7 @@ export default function Competitions() {
   useEffect(() => {
     (async () => {
       const [c, m] = await Promise.all([
-        supabase.from('ext_competitions').select('id,name,code,area_name,emblem').order('name'),
+        supabase.from('ext_competitions').select('id,name,name_ar,code,area_name,emblem').order('name'),
         supabase.from('ext_matches').select('competition_id,status'),
       ]);
       setComps((c.data as Comp[]) ?? []);
@@ -48,7 +48,10 @@ export default function Competitions() {
               <span className="row" style={{ gap: 10 }}>
                 <TeamLogo name={c.name} url={c.emblem} />
                 <span>
-                  <span style={{ fontWeight: 800, display: 'block' }}>{c.name}</span>
+                  <span className="team-name">
+                    <span className="ar" style={{ fontWeight: 800 }}>{c.name_ar ?? c.name}</span>
+                    {c.name_ar ? <span className="en">{c.name}</span> : null}
+                  </span>
                   <small className="muted">{c.area_name ?? ''}</small>
                 </span>
               </span>
