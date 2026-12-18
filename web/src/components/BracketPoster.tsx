@@ -19,12 +19,12 @@ export interface BracketMatch {
 
 const W = 1080;
 const H = 1620;
-const PAD_X = 28;
+const PAD_X = 24;
 const TOP = 190;
 const BOTTOM = 120;
 const BOX_H = 88;
-const COL_W = [150, 128, 106];
-const GAP = 14;
+const COL_W = [146, 124, 104];
+const GAP = 10;
 
 interface Placed {
   m: BracketMatch;
@@ -35,50 +35,54 @@ interface Placed {
   round: number;
 }
 
-/** Lay a 2^n bracket out on both sides of a central trophy. */
+/**
+ * Lay a 2^n bracket out on both sides of a central trophy.
+ * Round 0 sits at evenly spaced slots; every later round is centred on the
+ * midpoint of the two ties that feed it.
+ */
 function layout(matches: BracketMatch[]) {
   const rounds = [...new Set(matches.map((m) => m.round))].sort((a, b) => a - b);
   const placed: Placed[] = [];
   if (!rounds.length) return { placed, rounds };
 
-  const first = matches.filter((m) => m.round === rounds[0]).sort((a, b) => (a.bracket_slot ?? 0) - (b.bracket_slot ?? 0));
+  const bySlot = (list: BracketMatch[]) =>
+    [...list].sort((a, b) => (a.bracket_slot ?? 0) - (b.bracket_slot ?? 0));
+
+  const first = bySlot(matches.filter((m) => m.round === rounds[0]));
   const perSide = Math.max(1, Math.floor(first.length / 2));
   const usable = H - TOP - BOTTOM;
   const step = usable / perSide;
 
-  // left half of round 1
-  const left = first.slice(0, perSide);
-  const right = first.slice(perSide);
+  const sides: Array<{ side: 'left' | 'right'; list: BracketMatch[] }> = [
+    { side: 'left', list: first.slice(0, perSide) },
+    { side: 'right', list: first.slice(perSide) },
+  ];
 
-  const centerY = (i: number, _count: number, offset: number) => offset + step * (i + 0.5) - BOX_H / 2;
+  sides.forEach(({ side, list: firstList }) => {
+    let prevYs: number[] = [];
+    rounds.forEach((r, roundIdx) => {
+      const w = COL_W[Math.min(roundIdx, COL_W.length - 1)];
+      const used = COL_W.slice(0, roundIdx).reduce((a, b) => a + b + GAP, 0);
+      const x = side === 'left' ? PAD_X + used : W - PAD_X - w - used;
 
-  const placeRound = (list: BracketMatch[], roundIdx: number, side: 'left' | 'right', offset: number) => {
-    const count = list.length;
-    const w = COL_W[Math.min(roundIdx, COL_W.length - 1)];
-    const fromCenter = roundIdx === 0 ? 0 : roundIdx;
-    const x = side === 'left'
-      ? PAD_X + COL_W.slice(0, roundIdx).reduce((a, b) => a + b + GAP, 0)
-      : W - PAD_X - w - COL_W.slice(0, roundIdx).reduce((a, b) => a + b + GAP, 0);
-    list.forEach((m, i) => {
-      const y = roundIdx === 0
-        ? centerY(i, count, offset)
-        : (centerY(i * 2, count * 2, offset) + centerY(i * 2 + 1, count * 2, offset)) / 2;
-      placed.push({ m, x, y, w, side, round: roundIdx });
-      void fromCenter;
+      let list: BracketMatch[];
+      if (roundIdx === 0) {
+        list = firstList;
+      } else {
+        const inRound = bySlot(matches.filter((m) => m.round === r));
+        const half = Math.ceil(inRound.length / 2);
+        list = side === 'left' ? inRound.slice(0, half) : inRound.slice(half);
+      }
+
+      const ys = list.map((_, i) =>
+        roundIdx === 0
+          ? TOP + step * (i + 0.5) - BOX_H / 2
+          : ((prevYs[2 * i] ?? 0) + (prevYs[2 * i + 1] ?? 0)) / 2,
+      );
+
+      list.forEach((m, i) => placed.push({ m, x, y: ys[i], w, side, round: roundIdx }));
+      prevYs = ys;
     });
-  };
-
-  // group matches by round for each side
-  rounds.forEach((r, idx) => {
-    const inRound = matches.filter((m) => m.round === r).sort((a, b) => (a.bracket_slot ?? 0) - (b.bracket_slot ?? 0));
-    if (idx === 0) {
-      placeRound(left, 0, 'left', TOP);
-      placeRound(right, 0, 'right', TOP);
-    } else {
-      const half = Math.ceil(inRound.length / 2);
-      placeRound(inRound.slice(0, half), idx, 'left', TOP);
-      placeRound(inRound.slice(half), idx, 'right', TOP);
-    }
   });
 
   return { placed, rounds };
@@ -196,7 +200,7 @@ export default function BracketPoster({
       ))}
 
       <div className="bp-trophy">
-        <svg viewBox="0 0 120 150" width="150" height="188">
+        <svg viewBox="0 0 120 150" width="128" height="160">
           <defs>
             <linearGradient id="cup" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#f6f7f2" />
