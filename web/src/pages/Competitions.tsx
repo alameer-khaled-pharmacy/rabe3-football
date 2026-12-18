@@ -16,7 +16,14 @@ export default function Competitions() {
         supabase.from('ext_competitions').select('id,name,name_ar,code,area_name,emblem').order('name'),
         supabase.from('ext_matches').select('competition_id,status'),
       ]);
-      setComps((c.data as Comp[]) ?? []);
+      const list = ((c.data as Comp[]) ?? []).slice();
+      list.sort((a, b) => {
+        const pa = a.id === 'EGY1' ? 0 : 1;
+        const pb = b.id === 'EGY1' ? 0 : 1;
+        if (pa !== pb) return pa - pb;
+        return (a.name_ar ?? a.name).localeCompare(b.name_ar ?? b.name, 'ar');
+      });
+      setComps(list);
       const map: Record<string, number> = {};
       for (const row of (m.data ?? []) as { competition_id: string; status: string }[]) {
         if (row.status === 'FINISHED') continue;
@@ -46,11 +53,10 @@ export default function Competitions() {
               style={{ padding: '10px 0', borderBottom: '1px solid var(--border)', color: 'inherit' }}
             >
               <span className="row" style={{ gap: 10 }}>
-                <TeamLogo name={c.name} url={c.emblem} />
+                <TeamLogo name={c.name_ar ?? c.name} url={c.emblem} />
                 <span>
                   <span className="team-name">
                     <span className="ar" style={{ fontWeight: 800 }}>{c.name_ar ?? c.name}</span>
-                    {c.name_ar ? <span className="en">{c.name}</span> : null}
                   </span>
                   <small className="muted">{c.area_name ?? ''}</small>
                 </span>

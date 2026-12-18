@@ -33,7 +33,7 @@
   --success: #35d07f;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
 }
-[data-theme='dark'] .hero { background: radial-gradient(130% 130% at 0% 0%, rgba(23,192,125,.18), rgba(0,0,0,0) 62%), #0b0b0d; border: 1px solid var(--border); color: var(--text); }
+[data-theme='dark'] .hero { background: #0b0b0d; border: 1px solid var(--border); border-right: 3px solid var(--primary); color: var(--text); }
 [data-theme='dark'] .hero h1 { color: var(--text); }
 [data-theme='dark'] .hero p { color: var(--muted); }
 [data-theme='dark'] .topbar { background: rgba(0,0,0,.86); }
@@ -164,7 +164,14 @@ th, td { padding: 8px 6px; text-align: center; border-bottom: 1px solid var(--bo
 th { color: var(--muted); font-size: 12px; font-weight: 800; }
 td.team-cell, th.team-cell { text-align: right; }
 tbody tr:hover { background: color-mix(in srgb, var(--primary) 5%, transparent); }
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.st-table { table-layout: fixed; font-size: 13px; }
+.st-table th, .st-table td { padding: 7px 3px; font-size: 13px; }
+.st-table th { font-size: 10px; letter-spacing: 0; }
+.st-table .team-cell { text-align: right; overflow: hidden; }
+.st-table .team-cell .ar { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.st-table .team-cell .team-logo { width: 22px; height: 22px; border-radius: 6px; font-size: 9px; }
+.st-table td:last-child { font-weight: 900; }
 
 .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
 .tabs button { white-space: nowrap; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-weight: 800; cursor: pointer; font-size: 13px; }

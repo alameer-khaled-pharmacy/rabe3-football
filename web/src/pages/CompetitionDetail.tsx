@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Card, Empty, ScoreLine, Spinner, TeamLogo } from '../components/ui';
-import { fmtDate, fmtTime, teamPrimary, teamSecondary } from '../lib/format';
+import { fmtDate, fmtTime, teamPrimary } from '../lib/format';
 
 interface Match {
   id: string; utc_date: string; status: string; matchday: number | null;
@@ -54,7 +54,6 @@ export default function CompetitionDetail() {
       <div className="team home">
         <span className="team-name" style={{ alignItems: 'flex-end' }}>
           <span className="ar">{teamPrimary(m.home_team_name, ar[m.home_team_id])}</span>
-          {teamSecondary(m.home_team_name, ar[m.home_team_id]) ? <span className="en">{m.home_team_name}</span> : null}
         </span>
         <TeamLogo name={m.home_team_name} url={m.home_team_crest} />
       </div>
@@ -68,7 +67,6 @@ export default function CompetitionDetail() {
         <TeamLogo name={m.away_team_name} url={m.away_team_crest} />
         <span className="team-name">
           <span className="ar">{teamPrimary(m.away_team_name, ar[m.away_team_id])}</span>
-          {teamSecondary(m.away_team_name, ar[m.away_team_id]) ? <span className="en">{m.away_team_name}</span> : null}
         </span>
       </div>
       {m.matchday ? <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--muted)' }}>جولة {m.matchday}</div> : null}
@@ -101,13 +99,14 @@ export default function CompetitionDetail() {
         <div className="card-head"><h2>الترتيب</h2></div>
         {table.length ? (
           <div className="table-wrap">
-            <table>
+            <table className="st-table">
+              <colgroup><col style={{ width: 26 }} /><col /><col style={{ width: 30 }} /><col style={{ width: 22 }} /><col style={{ width: 22 }} /><col style={{ width: 22 }} /><col style={{ width: 34 }} /><col style={{ width: 40 }} /></colgroup>
               <thead><tr><th>#</th><th className="team-cell">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>+/-</th><th>نقاط</th></tr></thead>
               <tbody>
                 {table.map((r) => (
                   <tr key={r.team_id}>
                     <td>{r.position}</td>
-                    <td className="team-cell"><span className="row" style={{ gap: 8 }}><TeamLogo name={r.team_name} url={r.team_crest} /><span className="team-name"><span className="ar">{teamPrimary(r.team_name, ar[r.team_id])}</span>{teamSecondary(r.team_name, ar[r.team_id]) ? <span className="en">{r.team_name}</span> : null}</span></span></td>
+                    <td className="team-cell"><Link to={`/team/${r.team_id}`} style={{ color: 'inherit' }}><span className="row" style={{ gap: 8 }}><TeamLogo name={r.team_name} url={r.team_crest} /><span className="team-name"><span className="ar">{teamPrimary(r.team_name, ar[r.team_id])}</span></span></span></Link></td>
                     <td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td>
                     <td>{r.goal_difference > 0 ? `+${r.goal_difference}` : r.goal_difference}</td>
                     <td style={{ fontWeight: 900 }}>{r.points}</td>

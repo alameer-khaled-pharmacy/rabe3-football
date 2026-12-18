@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/Auth';
 import { Badge, Button, Card, Empty, ScoreLine, Spinner, TeamLogo, useToast } from '../components/ui';
-import { fmtDate, fmtTime, teamPrimary, teamSecondary } from '../lib/format';
+import { fmtDate, fmtTime, teamPrimary } from '../lib/format';
 
 interface M {
   id: string; competition_id: string; competition_name: string; utc_date: string; status: string;
@@ -104,7 +104,6 @@ export default function WorldMatch() {
             <TeamLogo name={m.home_team_name} url={m.home_team_crest} />
             <span className="team-name" style={{ alignItems: 'flex-end' }}>
               <span className="ar" style={{ color: '#fff' }}>{home}</span>
-              {teamSecondary(m.home_team_name, ar[m.home_team_id]) ? <span className="en" style={{ color: 'rgba(255,255,255,.65)' }}>{teamSecondary(m.home_team_name, ar[m.home_team_id])}</span> : null}
             </span>
           </div>
           <div style={{ fontSize: 30, fontWeight: 900, color: '#fff' }}>
@@ -114,7 +113,6 @@ export default function WorldMatch() {
             <TeamLogo name={m.away_team_name} url={m.away_team_crest} />
             <span className="team-name">
               <span className="ar" style={{ color: '#fff' }}>{away}</span>
-              {teamSecondary(m.away_team_name, ar[m.away_team_id]) ? <span className="en" style={{ color: 'rgba(255,255,255,.65)' }}>{teamSecondary(m.away_team_name, ar[m.away_team_id])}</span> : null}
             </span>
           </div>
         </div>

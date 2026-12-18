@@ -14,7 +14,7 @@ const NAV = [
 
 export default function Layout() {
   const { profile } = useAuth();
-  const [theme, setTheme] = useState(() => localStorage.getItem('rf-theme') ?? 'light');
+  const [theme, setTheme] = useState(() => localStorage.getItem('rf-theme') ?? 'dark');
   const location = useLocation();
 
   useEffect(() => {

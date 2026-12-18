@@ -170,6 +170,92 @@ Deno.serve(async (req) => {
       status: 'ok', message: targets.join(','), items: standingsRows, calls: calls.length,
     }, { onConflict: 'id' });
     result.standings = standingsRows;
+
+    // 4) Egyptian Premier League (TheSportsDB, free key). Two rounds per run,
+    //    ~5s apart to stay under the provider's rate limit, then the table is
+    //    recomputed from the results we actually hold.
+    try {
+      const EGY = { league: '4829', season: '2026-2027', rounds: 17, compId: 'EGY1', compName: 'Egyptian Premier League' };
+      const { data: stateEgy } = await admin.from('provider_sync').select('last_run_at,message').eq('id', 'thesportsdb:egy-cursor').maybeSingle();
+      const lastAt = stateEgy?.last_run_at ? new Date(stateEgy.last_run_at).getTime() : 0;
+      if (Date.now() - lastAt > 8 * 60 * 1000) {
+        let cursor = Number(stateEgy?.message ?? '1') || 1;
+        const rounds = [cursor, cursor + 1].map((r) => ((r - 1) % EGY.rounds) + 1);
+        let egyMatches = 0;
+        for (const r of rounds) {
+          try {
+            const res = await fetch(`https://www.thesportsdb.com/api/v1/json/123/eventsround.php?id=${EGY.league}&r=${r}&s=${EGY.season}`);
+            const text = await res.text();
+            if (!text.startsWith('{')) throw new Error(`provider said: ${text.slice(0, 60)}`);
+            const data = JSON.parse(text);
+            const events: any[] = data?.events ?? [];
+            const teamRows = new Map<string, Record<string, unknown>>();
+            const rows = events.filter((e) => e?.idEvent && e?.idHomeTeam && e?.idAwayTeam).map((e) => {
+              const played = e.intHomeScore !== null && e.intHomeScore !== '' && e.intAwayScore !== null && e.intAwayScore !== '';
+              teamRows.set(String(e.idHomeTeam), { id: String(e.idHomeTeam), provider: 'thesportsdb', name: e.strHomeTeam, crest: e.strHomeTeamBadge ?? null, updated_at: new Date().toISOString() });
+              teamRows.set(String(e.idAwayTeam), { id: String(e.idAwayTeam), provider: 'thesportsdb', name: e.strAwayTeam, crest: e.strAwayTeamBadge ?? null, updated_at: new Date().toISOString() });
+              const stamp = e.strTimestamp ? `${e.strTimestamp}+02:00` : `${e.dateEvent}T${e.strTime ?? '00:00:00'}+02:00`;
+              return {
+                id: String(e.idEvent), provider: 'thesportsdb', competition_id: EGY.compId, competition_name: EGY.compName,
+                season_start: 2026, matchday: e.intRound ? Number(e.intRound) : null, utc_date: stamp,
+                status: played ? 'FINISHED' : 'TIMED',
+                home_team_id: String(e.idHomeTeam), home_team_name: e.strHomeTeam, home_team_crest: e.strHomeTeamBadge ?? null,
+                away_team_id: String(e.idAwayTeam), away_team_name: e.strAwayTeam, away_team_crest: e.strAwayTeamBadge ?? null,
+                home_score: played ? Number(e.intHomeScore) : null, away_score: played ? Number(e.intAwayScore) : null,
+                fetched_at: new Date().toISOString(),
+              };
+            });
+            if (teamRows.size) await admin.from('ext_teams').upsert([...teamRows.values()], { onConflict: 'id' });
+            if (rows.length) await admin.from('ext_matches').upsert(rows, { onConflict: 'id' });
+            egyMatches += rows.length;
+          } catch (err) {
+            result[`egy_round_${r}_error`] = String(err).slice(0, 160);
+          }
+          await new Promise((r) => setTimeout(r, 5200));
+        }
+        calls.push('egyptian');
+
+        // table from results
+        const { data: played } = await admin
+          .from('ext_matches')
+          .select('home_team_id,home_team_name,home_team_crest,away_team_id,away_team_name,away_team_crest,home_score,away_score')
+          .eq('competition_id', EGY.compId).eq('status', 'FINISHED').limit(1000);
+        type Agg = { id: string; name: string; crest: string | null; p: number; w: number; d: number; l: number; gf: number; ga: number; pts: number };
+        const table = new Map<string, Agg>();
+        const bump = (id: string, name: string, crest: string | null, gf: number, ga: number) => {
+          const a = table.get(id) ?? { id, name, crest, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+          a.p += 1; a.gf += gf; a.ga += ga;
+          if (gf > ga) { a.w += 1; a.pts += 3; } else if (gf === ga) { a.d += 1; a.pts += 1; } else { a.l += 1; }
+          table.set(id, a);
+        };
+        for (const m of (played ?? []) as any[]) {
+          if (m.home_score === null || m.away_score === null) continue;
+          bump(String(m.home_team_id), m.home_team_name, m.home_team_crest, m.home_score, m.away_score);
+          bump(String(m.away_team_id), m.away_team_name, m.away_team_crest, m.away_score, m.home_score);
+        }
+        const ordered = [...table.values()].sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf || a.name.localeCompare(b.name));
+        const standings = ordered.map((a, i) => ({
+          provider: 'thesportsdb', competition_id: EGY.compId, season_start: 2026, position: i + 1,
+          team_id: a.id, team_name: a.name, team_crest: a.crest,
+          played: a.p, won: a.w, drawn: a.d, lost: a.l, goals_for: a.gf, goals_against: a.ga,
+          goal_difference: a.gf - a.ga, points: a.pts, fetched_at: new Date().toISOString(),
+        }));
+        if (standings.length) {
+          await admin.from('ext_standings').delete().eq('competition_id', EGY.compId).eq('season_start', 2026);
+          const { error } = await admin.from('ext_standings').insert(standings);
+          if (error) throw error;
+        }
+        await admin.from('provider_sync').upsert({
+          id: 'thesportsdb:egy-cursor', provider: 'thesportsdb', resource: 'cursor',
+          last_run_at: new Date().toISOString(), last_success_at: new Date().toISOString(),
+          status: 'ok', message: String(cursor + 2), items: egyMatches, calls: calls.length,
+        }, { onConflict: 'id' });
+        result.egyptian = { rounds, matches: egyMatches, table: standings.length };
+      }
+    } catch (err) {
+      result.egyptian_error = String(err).slice(0, 200);
+    }
+
     result.calls = calls;
     result.ok = true;
     return json(result);

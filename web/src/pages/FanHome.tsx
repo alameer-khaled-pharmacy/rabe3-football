@@ -66,8 +66,14 @@ export default function FanHome() {
         if (!cancelled) setTeams(((data as ExtTeam[]) ?? []));
         return;
       }
-      const { data } = await supabase.from('ext_teams').select('id,name,name_ar,crest').order('name').limit(40);
-      if (!cancelled) setTeams((data as ExtTeam[]) ?? []);
+      const [page, pin] = await Promise.all([
+        supabase.from('ext_teams').select('id,name,name_ar,crest').order('name').limit(60),
+        supabase.from('ext_teams').select('id,name,name_ar,crest').in('name', ['Al Ahly', 'Zamalek']),
+      ]);
+      const pinned = ((pin.data as ExtTeam[]) ?? []).slice().sort((a, b) => (a.name === 'Al Ahly' ? -1 : b.name === 'Al Ahly' ? 1 : 0));
+      const seen = new Set(pinned.map((t) => t.id));
+      const list = [...pinned, ...((page.data as ExtTeam[]) ?? []).filter((t) => !seen.has(t.id))];
+      if (!cancelled) setTeams(list);
     })();
     return () => { cancelled = true; };
   }, [q, picking]);
@@ -108,7 +114,7 @@ export default function FanHome() {
   const toggle = (t: ExtTeam) => {
     setFavs((cur) => (cur.some((f) => f.id === t.id)
       ? cur.filter((f) => f.id !== t.id)
-      : [...cur, { id: t.id, name: t.name }]));
+      : [...cur, { id: t.id, name: t.name_ar ?? t.name }]));
   };
 
   const saveChoices = async () => {
@@ -161,9 +167,8 @@ export default function FanHome() {
                 style={{ width: '100%', background: 'transparent', border: 0, borderBottom: '1px solid var(--border)', padding: '10px 0', cursor: 'pointer', color: 'inherit' }}
               >
                 <span className="row" style={{ gap: 10 }}>
-                  <TeamLogo name={t.name} url={t.crest} />
-                  <span style={{ fontWeight: 700 }}>{t.name}</span>
-                  {(t as ExtTeam).name_ar ? <small className="muted">{(t as ExtTeam).name_ar}</small> : null}
+                  <TeamLogo name={t.name_ar ?? t.name} url={t.crest} />
+                  <span style={{ fontWeight: 700 }}>{t.name_ar ?? t.name}</span>
                 </span>
                 <span style={{ color: isChosen(t.id) ? 'var(--primary)' : 'var(--muted)', fontWeight: 900 }}>{isChosen(t.id) ? '✓' : '+'}</span>
               </button>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Card, Empty, ScoreLine, TeamLogo } from './ui';
-import { dayKey, fmtTime, teamPrimary, teamSecondary } from '../lib/format';
+import { dayKey, fmtTime, teamPrimary } from '../lib/format';
 
 interface M {
   id: string; competition_id: string; competition_name: string; utc_date: string; status: string;
@@ -52,9 +52,6 @@ export default function WorldMatches() {
       <div className="team home">
         <span className="team-name" style={{ alignItems: 'flex-end' }}>
           <span className="ar">{teamPrimary(m.home_team_name, arTeams[m.home_team_id])}</span>
-          {teamSecondary(m.home_team_name, arTeams[m.home_team_id]) ? (
-            <span className="en">{teamSecondary(m.home_team_name, arTeams[m.home_team_id])}</span>
-          ) : null}
         </span>
         <TeamLogo name={m.home_team_name} url={m.home_team_crest} />
       </div>
@@ -67,9 +64,6 @@ export default function WorldMatches() {
         <TeamLogo name={m.away_team_name} url={m.away_team_crest} />
         <span className="team-name">
           <span className="ar">{teamPrimary(m.away_team_name, arTeams[m.away_team_id])}</span>
-          {teamSecondary(m.away_team_name, arTeams[m.away_team_id]) ? (
-            <span className="en">{teamSecondary(m.away_team_name, arTeams[m.away_team_id])}</span>
-          ) : null}
         </span>
       </div>
       <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--muted)' }}>{arComps[m.competition_id] ?? m.competition_name}</div>

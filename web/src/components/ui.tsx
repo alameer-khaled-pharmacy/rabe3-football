@@ -92,10 +92,12 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { key:
   );
 }
 
-export function TeamLogo({ name, url, size }: { name?: string | null; url?: string | null; size?: 'lg' }) {
-  if (url) return <img className={`team-logo ${size ?? ''}`} src={url} alt={name ?? ''} />;
+export function TeamLogo({ name, url, size }: { name?: string | null; url?: string | null; size?: 'lg' | number }) {
+  const cls = typeof size === 'number' ? 'team-logo' : `team-logo ${size ?? ''}`;
+  const st = typeof size === 'number' ? { width: size, height: size } : undefined;
+  if (url) return <img className={cls} style={st} src={url} alt={name ?? ''} />;
   const letters = (name ?? '؟').trim().slice(0, 2);
-  return <div className={`team-logo ${size ?? ''}`}>{letters}</div>;
+  return <div className={cls} style={st}>{letters}</div>;
 }
 
 export function Confirm({ open, title, body, confirmText = 'تأكيد', onConfirm, onCancel }: { open: boolean; title: string; body: string; confirmText?: string; onConfirm: () => void; onCancel: () => void }) {
