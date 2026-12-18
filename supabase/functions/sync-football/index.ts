@@ -94,6 +94,18 @@ Deno.serve(async (req) => {
     }, { onConflict: 'id' });
     result.matches = matchRows.length;
 
+    // queue notifications for followed teams (reminder before kickoff, result at full time)
+    const windowStart = Date.now() - 6 * 3600 * 1000;
+    const windowEnd = Date.now() + 48 * 3600 * 1000;
+    let queued = 0;
+    for (const m of matchRows) {
+      const t = new Date(m.utc_date).getTime();
+      if (t < windowStart || t > windowEnd) continue;
+      const { error } = await admin.rpc('fn_enqueue_match_notifications', { p_match_id: m.id });
+      if (!error) queued++;
+    }
+    result.notification_candidates = queued;
+
     // 3) standings: two competitions per run, rotating, to stay inside 10 calls/min
     const { data: state } = await admin.from('provider_sync').select('message').eq('id', 'football-data:standings-cursor').maybeSingle();
     let cursor = Number(state?.message ?? '0');
