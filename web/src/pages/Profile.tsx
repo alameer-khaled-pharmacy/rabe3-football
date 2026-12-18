@@ -14,6 +14,7 @@ export default function Profile() {
   const [myTeams, setMyTeams] = useState<Team[]>([]);
   const [myTournaments, setMyTournaments] = useState<Tournament[]>([]);
   const [myMatches, setMyMatches] = useState<MatchRow[]>([]);
+  const [favs, setFavs] = useState<{ kind: string; id: string; name: string }[]>([]);
   const [form, setForm] = useState({ full_name: '', phone: '', city: '' });
   const [busy, setBusy] = useState(false);
   const [pw1, setPw1] = useState('');
@@ -24,14 +25,36 @@ export default function Profile() {
     if (!profile) { setLoading(false); return; }
     setForm({ full_name: profile.full_name, phone: profile.phone ?? '', city: profile.city ?? '' });
     (async () => {
-      const [teams, tours, matches] = await Promise.all([
+      const [teams, tours, matches, favRows] = await Promise.all([
         supabase.from('teams').select('*').eq('owner_id', profile.id),
         supabase.from('tournaments').select('*').eq('organizer_id', profile.id).order('created_at', { ascending: false }),
         supabase.from('v_matches').select('*').eq('referee_id', profile.id).order('kickoff_at', { ascending: false }).limit(20),
+        supabase.from('favorites').select('team_id,tournament_id,player_id').eq('user_id', profile.id),
       ]);
       setMyTeams((teams.data as Team[]) ?? []);
       setMyTournaments((tours.data as Tournament[]) ?? []);
       setMyMatches((matches.data as MatchRow[]) ?? []);
+
+      const rows = (favRows.data as { team_id: string | null; tournament_id: string | null; player_id: string | null }[]) ?? [];
+      const teamIds = rows.map((r) => r.team_id).filter(Boolean) as string[];
+      const tourIds = rows.map((r) => r.tournament_id).filter(Boolean) as string[];
+      const playerIds = rows.map((r) => r.player_id).filter(Boolean) as string[];
+      const [ft, ftr, fp] = await Promise.all([
+        teamIds.length ? supabase.from('teams').select('id,name').in('id', teamIds) : Promise.resolve({ data: [] }),
+        tourIds.length ? supabase.from('tournaments').select('id,name').in('id', tourIds) : Promise.resolve({ data: [] }),
+        playerIds.length ? supabase.from('players').select('id,full_name').in('id', playerIds) : Promise.resolve({ data: [] }),
+      ]);
+      const map = new Map<string, string>();
+      (ft.data ?? []).forEach((x: { id: string; name: string }) => map.set(`t-${x.id}`, x.name));
+      (ftr.data ?? []).forEach((x: { id: string; name: string }) => map.set(`r-${x.id}`, x.name));
+      (fp.data ?? []).forEach((x: { id: string; full_name: string }) => map.set(`p-${x.id}`, x.full_name));
+      const list: { kind: string; id: string; name: string }[] = [];
+      rows.forEach((r) => {
+        if (r.team_id && map.has(`t-${r.team_id}`)) list.push({ kind: 'فريق', id: r.team_id, name: map.get(`t-${r.team_id}`)! });
+        if (r.tournament_id && map.has(`r-${r.tournament_id}`)) list.push({ kind: 'بطولة', id: r.tournament_id, name: map.get(`r-${r.tournament_id}`)! });
+        if (r.player_id && map.has(`p-${r.player_id}`)) list.push({ kind: 'لاعب', id: r.player_id, name: map.get(`p-${r.player_id}`)! });
+      });
+      setFavs(list);
       setLoading(false);
     })();
   }, [profile]);
@@ -134,6 +157,21 @@ export default function Profile() {
           {myMatches.map((m) => <MatchCard key={m.id} m={m} />)}
         </Card>
       ) : null}
+
+      <Card>
+        <div className="card-head"><h2>المفضلة</h2></div>
+        {favs.length ? favs.map((f) => (
+          <Link
+            key={`${f.kind}-${f.id}`}
+            to={f.kind === 'فريق' ? `/teams/${f.id}` : f.kind === 'بطولة' ? `/tournaments/${f.id}` : `/players/${f.id}`}
+            className="row between"
+            style={{ padding: '8px 0', borderBottom: '1px solid var(--border)' }}
+          >
+            <span style={{ fontWeight: 700 }}>{f.name}</span>
+            <Badge>{f.kind}</Badge>
+          </Link>
+        )) : <Empty icon="★" title="مفيش مفضلة" sub="اضغط النجمة في أي فريق أو بطولة" />}
+      </Card>
 
       {isAdmin ? <Link to="/admin" className="btn ghost block">لوحة إدارة التطبيق</Link> : null}
     </div>

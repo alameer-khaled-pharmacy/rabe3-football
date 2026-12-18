@@ -4,13 +4,14 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/Auth';
 import { Badge, Button, Card, Empty, Field, Modal, Select, Spinner, Tabs, TeamLogo, useToast } from '../components/ui';
 import MatchCard from '../components/MatchCard';
+import FavButton from '../components/FavButton';
 import { fmtDate } from '../lib/format';
 import {
   FORMAT_LABELS, STAGE_LABELS, STATUS_LABELS, SYSTEM_LABELS,
   type MatchRow, type ScorerRow, type StandingRow, type Team, type Tournament, type TournamentStatus,
 } from '../lib/types';
 
-type Tab = 'overview' | 'teams' | 'fixtures' | 'standings' | 'scorers' | 'bracket';
+type Tab = 'overview' | 'teams' | 'fixtures' | 'standings' | 'scorers' | 'bracket' | 'referees';
 
 interface TT { id: string; team_id: string; group_name: string | null; seed: number | null; teams: { name: string; logo_url: string | null } | null }
 
@@ -24,6 +25,7 @@ export default function TournamentDetail() {
   const [matches, setMatches] = useState<MatchRow[]>([]);
   const [standings, setStandings] = useState<StandingRow[]>([]);
   const [scorers, setScorers] = useState<ScorerRow[]>([]);
+  const [referees, setReferees] = useState<{ id: string; full_name: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [addOpen, setAddOpen] = useState(false);
   const [allTeams, setAllTeams] = useState<Team[]>([]);
@@ -32,18 +34,20 @@ export default function TournamentDetail() {
 
   const load = useCallback(async () => {
     if (!id) return;
-    const [tr, tt, ms, st, sc] = await Promise.all([
+    const [tr, tt, ms, st, sc, refs] = await Promise.all([
       supabase.from('tournaments').select('*').eq('id', id).maybeSingle(),
       supabase.from('tournament_teams').select('id,team_id,group_name,seed,teams(name,logo_url)').eq('tournament_id', id),
       supabase.from('v_matches').select('*').eq('tournament_id', id).order('round').order('kickoff_at'),
       supabase.rpc('get_tournament_standings', { p_tournament: id }),
       supabase.rpc('get_tournament_scorers', { p_tournament: id }),
+      supabase.from('v_profiles_public').select('id,full_name').eq('role', 'referee'),
     ]);
     setT((tr.data as Tournament) ?? null);
     setTeams((tt.data as unknown as TT[]) ?? []);
     setMatches((ms.data as MatchRow[]) ?? []);
     setStandings((st.data as StandingRow[]) ?? []);
     setScorers((sc.data as ScorerRow[]) ?? []);
+    setReferees((refs.data as { id: string; full_name: string }[]) ?? []);
     setLoading(false);
   }, [id]);
 
@@ -144,7 +148,10 @@ export default function TournamentDetail() {
             <h1 style={{ marginBottom: 2 }}>{t.name}</h1>
             <small className="muted">{SYSTEM_LABELS[t.system]} · {FORMAT_LABELS[t.format]} · {t.city ?? 'بدون مدينة'}</small>
           </div>
-          <Badge kind={t.status === 'live' ? 'live' : t.status === 'finished' ? 'ok' : 'primary'}>{STATUS_LABELS[t.status]}</Badge>
+          <div className="row" style={{ gap: 8 }}>
+            <FavButton tournamentId={t.id} />
+            <Badge kind={t.status === 'live' ? 'live' : t.status === 'finished' ? 'ok' : 'primary'}>{STATUS_LABELS[t.status]}</Badge>
+          </div>
         </div>
         <div className="row wrap mt">
           <Badge>{teams.length} فريق</Badge>
@@ -176,6 +183,7 @@ export default function TournamentDetail() {
             { key: 'standings', label: 'الترتيب' },
             { key: 'scorers', label: 'الهدافون' },
             ...(knockoutMatches.length ? [{ key: 'bracket' as Tab, label: 'خروج المغلوب' }] : []),
+            ...(canManage ? [{ key: 'referees' as Tab, label: 'الحكام' }] : []),
           ]}
         />
       </div>
@@ -288,6 +296,41 @@ export default function TournamentDetail() {
               ))}
             </div>
           ) : <Empty icon="🏆" title="دور خروج المغلوب لسه متبناش" />}
+        </Card>
+      )}
+
+      {tab === 'referees' && canManage && (
+        <Card>
+          <div className="card-head"><h2>تعيين الحكام</h2><Badge>{referees.length} حكم متاح</Badge></div>
+          {referees.length === 0 ? (
+            <Empty icon="🧑‍⚖️" title="مفيش حسابات حكام" sub="ضيف حكم من الإدارة → مستخدم جديد واختار الدور «حكم»" />
+          ) : matches.length === 0 ? (
+            <Empty icon="📅" title="مفيش مباريات" sub="ولّد الجدول الأول" />
+          ) : (
+            <div className="stack">
+              {matches.map((m) => (
+                <div key={m.id} className="row between" style={{ padding: '8px 0', borderBottom: '1px solid var(--border)' }}>
+                  <span className="small">
+                    <span style={{ fontWeight: 700 }}>{m.home_team_name ?? '؟'} × {m.away_team_name ?? '؟'}</span>
+                    <span className="muted"> · {fmtDate(m.kickoff_at)}</span>
+                  </span>
+                  <select
+                    style={{ width: 'auto', padding: '6px 8px' }}
+                    value={m.referee_id ?? ''}
+                    onChange={async (e) => {
+                      const { error } = await supabase.from('matches').update({ referee_id: e.target.value || null }).eq('id', m.id);
+                      if (error) { push(error.message, 'error'); return; }
+                      push('تم تعيين الحكم');
+                      load();
+                    }}
+                  >
+                    <option value="">— بدون حكم —</option>
+                    {referees.map((r) => <option key={r.id} value={r.id}>{r.full_name}</option>)}
+                  </select>
+                </div>
+              ))}
+            </div>
+          )}
         </Card>
       )}
 

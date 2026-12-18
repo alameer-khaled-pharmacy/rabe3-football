@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/Auth';
 import { Badge, Button, Card, Confirm, Empty, Field, Input, Modal, Select, Spinner, TeamLogo, useToast } from '../components/ui';
 import MatchCard from '../components/MatchCard';
+import FavButton from '../components/FavButton';
 import { FORMAT_LABELS, POSITION_LABELS, type MatchRow, type Player, type Position, type Team } from '../lib/types';
 
 const emptyPlayer = { full_name: '', jersey_number: '', position: '' as Position | '', birth_date: '', city: '', is_captain: false };
@@ -105,6 +106,7 @@ export default function TeamDetail() {
               {team.contact_phone ? <Badge>{team.contact_phone}</Badge> : null}
             </div>
           </div>
+          <FavButton teamId={team.id} />
           {canManage ? (
             <Button variant="ghost" size="sm" onClick={() => {
               setTeamForm({
@@ -142,7 +144,7 @@ export default function TeamDetail() {
                   <tr key={p.id}>
                     <td>{p.jersey_number ?? '—'}</td>
                     <td className="team-cell">
-                      <span style={{ fontWeight: 700 }}>{p.full_name}</span>
+                      <Link to={`/players/${p.id}`} style={{ fontWeight: 700 }}>{p.full_name}</Link>
                       {p.is_captain ? <span className="badge primary" style={{ marginInlineStart: 6 }}>كابتن</span> : null}
                     </td>
                     <td>{p.position ? POSITION_LABELS[p.position] : '—'}</td>

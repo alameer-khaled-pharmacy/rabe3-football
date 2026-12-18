@@ -41,6 +41,7 @@ export default function Layout() {
           ))}
         </nav>
         <div className="spacer" />
+        <Link to="/search" className="icon-btn" aria-label="بحث">🔍</Link>
         <button className="icon-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label="تبديل الوضع">
           {theme === 'dark' ? '☀️' : '🌙'}
         </button>

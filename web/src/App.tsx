@@ -10,6 +10,8 @@ import Matches from './pages/Matches';
 import MatchDetail from './pages/MatchDetail';
 import Profile from './pages/Profile';
 import Admin from './pages/Admin';
+import PlayerPage from './pages/PlayerPage';
+import SearchPage from './pages/SearchPage';
 
 export default function App() {
   return (
@@ -24,6 +26,8 @@ export default function App() {
           <Route path="tournaments/:id" element={<TournamentDetail />} />
           <Route path="matches" element={<Matches />} />
           <Route path="matches/:id" element={<MatchDetail />} />
+          <Route path="players/:id" element={<PlayerPage />} />
+          <Route path="search" element={<SearchPage />} />
           <Route path="profile" element={<Profile />} />
           <Route path="admin" element={<Admin />} />
         </Route>
