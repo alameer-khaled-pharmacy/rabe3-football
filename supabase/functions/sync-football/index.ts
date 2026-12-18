@@ -111,6 +111,12 @@ Deno.serve(async (req) => {
           goals_for: r.goalsFor, goals_against: r.goalsAgainst, goal_difference: r.goalDifference,
           points: r.points, form: r.form, fetched_at: new Date().toISOString(),
         }));
+        const standingsTeams = rows.map((r) => ({
+          id: r.team.id, provider: 'football-data', name: r.team.name,
+          short_name: r.team.shortName ?? null, tla: r.team.tla ?? null, crest: r.team.crest ?? null,
+          updated_at: new Date().toISOString(),
+        }));
+        if (standingsTeams.length) await admin.from('ext_teams').upsert(standingsTeams, { onConflict: 'id' });
         if (payload.length) {
           await admin.from('ext_standings').delete().eq('competition_id', code).eq('season_start', seasonStart ?? 0);
           const { error } = await admin.from('ext_standings').insert(payload);
