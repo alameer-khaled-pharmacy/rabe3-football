@@ -214,7 +214,12 @@ export default function BracketPoster({
         <div className="bp-trophy-label">{champion ?? trophyLabel}</div>
       </div>
 
-      <footer className="bp-foot">Rabe3 Football</footer>
+      <footer className="bp-foot">
+        <span className="bp-brand">
+          <span className="bp-brand-mark">R3</span>
+          <span className="bp-brand-text">Rabe3 Football</span>
+        </span>
+      </footer>
     </div>
   );
 }

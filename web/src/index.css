@@ -233,3 +233,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--primary) 5%, transparent);
 .bp-trophy { position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%); text-align: center; filter: drop-shadow(0 12px 30px rgba(0,0,0,.5)); }
 .bp-trophy-label { margin-top: 6px; font-size: 18px; font-weight: 900; color: #d8f36b; }
 .bp-foot { position: absolute; bottom: 26px; left: 0; right: 0; text-align: center; font-size: 15px; color: rgba(255,255,255,.45); font-weight: 700; letter-spacing: 1px; }
+.bp-foot { display: flex; justify-content: center; }
+.bp-brand { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px; background: rgba(6,24,16,.55); border: 1px solid rgba(216,243,107,.22); }
+.bp-brand-mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 900; font-size: 15px; color: #05130d; background: linear-gradient(145deg, #d8f36b, #8fd14f); }
+.bp-brand-text { font-weight: 900; font-size: 17px; letter-spacing: .3px; color: rgba(255,255,255,.85); }
