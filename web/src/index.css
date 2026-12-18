@@ -1,5 +1,5 @@
 :root {
-  --font: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  --font: 'Cairo', 'Noto Kufi Arabic', 'Noto Naskh Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
   --bg: #f4f7f5;
   --surface: #ffffff;
   --surface-2: #eef3f0;
@@ -286,3 +286,14 @@ tbody tr:hover { background: color-mix(in srgb, var(--primary) 5%, transparent);
 .score-line { display: inline-flex; flex-direction: row; gap: 6px; align-items: baseline; }
 .score-line .dash { opacity: .6; }
 .update-bar { position: sticky; top: 0; z-index: 60; background: color-mix(in srgb, var(--primary) 14%, var(--surface)); border-bottom: 1px solid var(--border); padding: 10px 14px; }
+
+/* Yalla-Shoot style daily match row: big score, two teams, one tap */
+.ym-row { display: grid; grid-template-columns: 1fr 78px 1fr; align-items: center; gap: 6px; padding: 12px 10px; border-bottom: 1px solid var(--border); text-decoration: none; }
+.ym-row:last-child { border-bottom: 0; }
+.ym-row:active { background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.ym-team { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ym-team.home { justify-content: flex-end; text-align: right; }
+.ym-team.away { justify-content: flex-start; }
+.ym-name { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ym-score { text-align: center; font-size: 17px; font-weight: 900; letter-spacing: .5px; background: var(--surface-2); border-radius: 10px; padding: 6px 4px; }
+.ym-score.pending { font-size: 13px; font-weight: 800; color: var(--muted); background: transparent; }

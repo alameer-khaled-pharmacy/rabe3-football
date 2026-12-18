@@ -11,6 +11,7 @@ import Teams from './pages/Teams';
 import TeamDetail from './pages/TeamDetail';
 import Tournaments from './pages/Tournaments';
 import TournamentDetail from './pages/TournamentDetail';
+import TodayMatches from './pages/TodayMatches';
 import Matches from './pages/Matches';
 import MatchDetail from './pages/MatchDetail';
 import Profile from './pages/Profile';
@@ -39,7 +40,8 @@ export default function App() {
           <Route path="tournaments" element={<Tournaments />} />
           <Route path="tournaments/:id" element={<TournamentDetail />} />
           <Route path="tournaments/:id/draw" element={<DrawPage />} />
-          <Route path="matches" element={<Matches />} />
+          <Route path="matches" element={<TodayMatches />} />
+          <Route path="manage-matches" element={<Matches />} />
           <Route path="matches/:id" element={<MatchDetail />} />
           <Route path="players/:id" element={<PlayerPage />} />
           <Route path="search" element={<SearchPage />} />

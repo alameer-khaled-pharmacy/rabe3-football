@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { Card, Empty, ScoreLine, TeamLogo } from './ui';
+import { Card, Empty, TeamLogo } from './ui';
 import { dayKey, fmtTime, teamPrimary } from '../lib/format';
 
 interface M {
@@ -48,25 +48,19 @@ export default function WorldMatches() {
   }, []);
 
   const row = (m: M) => (
-    <Link key={m.id} to={`/match/${m.id}`} className="match-row" style={{ color: 'inherit' }}>
-      <div className="team home">
-        <span className="team-name" style={{ alignItems: 'flex-end' }}>
-          <span className="ar">{teamPrimary(m.home_team_name, arTeams[m.home_team_id])}</span>
-        </span>
+    <Link key={m.id} to={`/match/${m.id}`} className="ym-row" style={{ color: 'inherit' }}>
+      <span className="ym-team home">
+        <span className="ym-name">{teamPrimary(m.home_team_name, arTeams[m.home_team_id])}</span>
         <TeamLogo name={m.home_team_name} url={m.home_team_crest} />
-      </div>
-      <div style={{ textAlign: 'center' }}>
-        <div className={`score-pill ${m.home_score === null ? 'pending' : ''}`}>
-          {m.home_score === null ? fmtTime(m.utc_date) : <ScoreLine home={m.home_score} away={m.away_score} />}
-        </div>
-      </div>
-      <div className="team away">
+      </span>
+      <span className={`ym-score ${m.home_score === null ? 'pending' : ''}`}>
+        <span style={{ display: 'block' }}>{m.home_score === null ? fmtTime(m.utc_date) : `${m.home_score} - ${m.away_score}`}</span>
+        <small style={{ display: 'block', fontSize: 9, fontWeight: 700, color: 'var(--muted)' }}>{arComps[m.competition_id] ?? ''}</small>
+      </span>
+      <span className="ym-team away">
         <TeamLogo name={m.away_team_name} url={m.away_team_crest} />
-        <span className="team-name">
-          <span className="ar">{teamPrimary(m.away_team_name, arTeams[m.away_team_id])}</span>
-        </span>
-      </div>
-      <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--muted)' }}>{arComps[m.competition_id] ?? m.competition_name}</div>
+        <span className="ym-name">{teamPrimary(m.away_team_name, arTeams[m.away_team_id])}</span>
+      </span>
     </Link>
   );
 

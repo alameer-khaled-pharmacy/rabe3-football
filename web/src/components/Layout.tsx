@@ -6,7 +6,7 @@ import { useAuth } from '../context/Auth';
 import { initials } from '../lib/format';
 
 const NAV = [
-  { to: '/', label: 'الرئيسية', icon: '🏠' },
+  { to: '/', label: 'المفضلة', icon: '⭐' },
   { to: '/matches', label: 'المباريات', icon: '⚽' },
   { to: '/competitions', label: 'البطولات', icon: '🏆' },
   { to: '/profile', label: 'حسابي', icon: '👤' },
