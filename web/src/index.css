@@ -267,3 +267,4 @@ tbody tr:hover { background: color-mix(in srgb, var(--primary) 5%, transparent);
 .team-name .en { font-size: 11px; font-weight: 600; color: var(--muted); direction: ltr; }
 .score-line { display: inline-flex; flex-direction: row; gap: 6px; align-items: baseline; }
 .score-line .dash { opacity: .6; }
+.update-bar { position: sticky; top: 0; z-index: 60; background: color-mix(in srgb, var(--primary) 14%, var(--surface)); border-bottom: 1px solid var(--border); padding: 10px 14px; }

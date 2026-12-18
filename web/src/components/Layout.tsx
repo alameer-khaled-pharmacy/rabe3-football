@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import UpdateBanner from './UpdateBanner';
 import { useAuth } from '../context/Auth';
 import { initials } from '../lib/format';
 
@@ -50,6 +51,7 @@ export default function Layout() {
           <Link to="/login" className="btn sm">دخول</Link>
         )}
       </header>
+      <UpdateBanner />
       <main className="container"><Outlet /></main>
       <nav className="bottom-nav">
         {items.map((n) => (
