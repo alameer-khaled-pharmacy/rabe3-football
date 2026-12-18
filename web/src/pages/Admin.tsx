@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/Auth';
-import { Badge, Button, Card, Empty, Select, Spinner, useToast } from '../components/ui';
+import { Badge, Button, Card, Empty, Field, Input, Modal, Select, Spinner, useToast } from '../components/ui';
 import { ROLE_LABELS, type Profile, type Role } from '../lib/types';
 
 interface AuditRow { id: number; action: string; entity: string; entity_id: string | null; created_at: string; details: Record<string, unknown> }
@@ -13,6 +13,10 @@ export default function Admin() {
   const [audit, setAudit] = useState<AuditRow[]>([]);
   const [counts, setCounts] = useState({ teams: 0, tournaments: 0, players: 0, matches: 0 });
   const [loading, setLoading] = useState(true);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviting, setInviting] = useState(false);
+  const [inviteForm, setInviteForm] = useState({ full_name: '', email: '', role: 'organizer' as Role, phone: '', city: '' });
+  const [invited, setInvited] = useState<{ email: string; password: string; role: Role } | null>(null);
 
   const load = async () => {
     const [u, a, teams, tours, players, matches] = await Promise.all([
@@ -53,7 +57,10 @@ export default function Admin() {
       </div>
 
       <Card>
-        <div className="card-head"><h2>المستخدمين ({users.length})</h2></div>
+        <div className="card-head">
+          <h2>المستخدمين ({users.length})</h2>
+          <Button size="sm" onClick={() => { setInvited(null); setInviteOpen(true); }}>+ مستخدم جديد</Button>
+        </div>
         <div className="table-wrap">
           <table>
             <thead><tr><th className="team-cell">الاسم</th><th>المدينة</th><th>الصلاحية</th></tr></thead>
@@ -93,6 +100,61 @@ export default function Admin() {
           </div>
         ) : <Empty icon="📝" title="مفيش عمليات مسجلة" />}
       </Card>
+
+      <Modal open={inviteOpen} onClose={() => setInviteOpen(false)} title="إضافة مستخدم">
+        {invited ? (
+          <div>
+            <p style={{ fontWeight: 800 }}>اتعمل الحساب. ابعت البيانات دي للمستخدم:</p>
+            <div style={{ background: 'var(--surface-2)', borderRadius: 12, padding: 12, marginBottom: 12 }}>
+              <div className="small muted">الإيميل</div>
+              <div style={{ direction: 'ltr', fontWeight: 700, marginBottom: 8 }}>{invited.email}</div>
+              <div className="small muted">الباسورد المؤقت</div>
+              <div style={{ direction: 'ltr', fontWeight: 900, fontFamily: 'monospace' }}>{invited.password}</div>
+            </div>
+            <p className="small muted">الباسورد بيظهر مرة واحدة بس. المستخدم يدخل بيه ويغيّره من «حسابي → تغيير الباسورد».</p>
+            <Button
+              className="block"
+              onClick={async () => {
+                try { await navigator.clipboard.writeText(`الإيميل: ${invited.email}\nالباسورد: ${invited.password}`); push('اتنسخ'); } catch { push('انسخه يدوي', 'error'); }
+              }}
+            >نسخ البيانات</Button>
+            <Button variant="ghost" className="block" style={{ marginTop: 8 }} onClick={() => setInviteOpen(false)}>تم</Button>
+          </div>
+        ) : (
+          <div>
+            <Field label="الاسم بالكامل"><Input value={inviteForm.full_name} onChange={(e) => setInviteForm({ ...inviteForm, full_name: e.target.value })} /></Field>
+            <Field label="الإيميل"><Input dir="ltr" value={inviteForm.email} onChange={(e) => setInviteForm({ ...inviteForm, email: e.target.value })} placeholder="name@example.com" /></Field>
+            <Field label="الدور">
+              <Select value={inviteForm.role} onChange={(e) => setInviteForm({ ...inviteForm, role: e.target.value as Role })}>
+                {(Object.keys(ROLE_LABELS) as Role[]).map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
+              </Select>
+            </Field>
+            <div className="field-row">
+              <Field label="الموبايل (اختياري)"><Input value={inviteForm.phone} onChange={(e) => setInviteForm({ ...inviteForm, phone: e.target.value })} inputMode="tel" /></Field>
+              <Field label="المدينة (اختياري)"><Input value={inviteForm.city} onChange={(e) => setInviteForm({ ...inviteForm, city: e.target.value })} /></Field>
+            </div>
+            <Button
+              className="block"
+              disabled={inviting}
+              onClick={async () => {
+                if (!inviteForm.full_name.trim() || !inviteForm.email.includes('@')) { push('اكتب الاسم والإيميل', 'error'); return; }
+                setInviting(true);
+                const { data, error } = await supabase.functions.invoke('admin-create-user', { body: inviteForm });
+                setInviting(false);
+                if (error || (data as { error?: string })?.error) {
+                  const msg = (data as { error?: string })?.error ?? error?.message ?? 'فشل إنشاء الحساب';
+                  push(msg, 'error');
+                  return;
+                }
+                const d = data as { email: string; temp_password: string; role: Role };
+                setInvited({ email: d.email, password: d.temp_password, role: d.role });
+                setInviteForm({ full_name: '', email: '', role: 'organizer', phone: '', city: '' });
+                load();
+              }}
+            >{inviting ? 'جاري الإنشاء…' : 'إنشاء الحساب'}</Button>
+          </div>
+        )}
+      </Modal>
 
       <Card>
         <h2>ملاحظات</h2>
