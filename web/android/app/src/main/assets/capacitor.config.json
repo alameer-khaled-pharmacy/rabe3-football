@@ -1,0 +1,11 @@
+{
+	"appId": "com.rabe3football.app",
+	"appName": "Rabe3 Football",
+	"webDir": "dist",
+	"android": {
+		"allowMixedContent": false
+	},
+	"server": {
+		"androidScheme": "https"
+	}
+}

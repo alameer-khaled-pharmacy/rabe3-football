@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Rabe3 Football</string>
+    <string name="title_activity_main">Rabe3 Football</string>
+    <string name="package_name">com.rabe3football.app</string>
+    <string name="custom_url_scheme">com.rabe3football.app</string>
+</resources>
