@@ -16,6 +16,9 @@ export default function Profile() {
   const [myMatches, setMyMatches] = useState<MatchRow[]>([]);
   const [form, setForm] = useState({ full_name: '', phone: '', city: '' });
   const [busy, setBusy] = useState(false);
+  const [pw1, setPw1] = useState('');
+  const [pw2, setPw2] = useState('');
+  const [pwBusy, setPwBusy] = useState(false);
 
   useEffect(() => {
     if (!profile) { setLoading(false); return; }
@@ -78,6 +81,31 @@ export default function Profile() {
           <Field label="المدينة"><Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></Field>
         </div>
         <Button disabled={busy} onClick={save}>حفظ</Button>
+      </Card>
+
+      <Card>
+        <h2>تغيير الباسورد</h2>
+        <p className="small muted">اختار باسورد خاص بيك بدل اللي جالك في الأول.</p>
+        <div className="field-row">
+          <Field label="الباسورد الجديد"><Input type="password" dir="ltr" value={pw1} onChange={(e) => setPw1(e.target.value)} /></Field>
+          <Field label="تأكيد الباسورد"><Input type="password" dir="ltr" value={pw2} onChange={(e) => setPw2(e.target.value)} /></Field>
+        </div>
+        <Button
+          variant="soft"
+          disabled={pwBusy}
+          onClick={async () => {
+            if (pw1.length < 8) { push('الباسورد لازم ٨ حروف على الأقل', 'error'); return; }
+            if (pw1 !== pw2) { push('الباسوردين مش متطابقين', 'error'); return; }
+            setPwBusy(true);
+            const { error } = await supabase.auth.updateUser({ password: pw1 });
+            setPwBusy(false);
+            if (error) { push(error.message, 'error'); return; }
+            setPw1(''); setPw2('');
+            push('تم تغيير الباسورد');
+          }}
+        >
+          {pwBusy ? 'لحظة…' : 'تغيير الباسورد'}
+        </Button>
       </Card>
 
       <Card>
