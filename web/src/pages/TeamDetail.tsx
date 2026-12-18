@@ -28,8 +28,8 @@ export default function TeamDetail() {
   const load = useCallback(async () => {
     if (!id) return;
     const [t, p, m, s] = await Promise.all([
-      supabase.from('teams').select('*').eq('id', id).maybeSingle(),
-      supabase.from('players').select('*').eq('team_id', id).order('jersey_number', { nullsFirst: false }),
+      supabase.from('teams').select('id,name,short_name,logo_url,photo_url,coach_name,manager_name,founded_on,city,format,owner_id,created_at,updated_at').eq('id', id).maybeSingle(),
+      supabase.from('players').select('id,team_id,user_id,full_name,photo_url,jersey_number,position,city,is_captain,status,created_at,updated_at').eq('team_id', id).order('jersey_number', { nullsFirst: false }),
       supabase.from('v_matches').select('*').or(`home_team_id.eq.${id},away_team_id.eq.${id}`).order('kickoff_at', { ascending: false }).limit(20),
       supabase.rpc('get_team_summary', { p_team: id }),
     ]);
@@ -103,7 +103,6 @@ export default function TeamDetail() {
             <div className="row wrap mt">
               {team.coach_name ? <Badge>المدرب: {team.coach_name}</Badge> : null}
               {team.manager_name ? <Badge>المدير: {team.manager_name}</Badge> : null}
-              {team.contact_phone ? <Badge>{team.contact_phone}</Badge> : null}
             </div>
           </div>
           <FavButton teamId={team.id} />
@@ -111,7 +110,7 @@ export default function TeamDetail() {
             <Button variant="ghost" size="sm" onClick={() => {
               setTeamForm({
                 name: team.name, city: team.city ?? '', coach_name: team.coach_name ?? '', manager_name: team.manager_name ?? '',
-                contact_phone: team.contact_phone ?? '', logo_url: team.logo_url ?? '', founded_on: team.founded_on ?? '',
+                contact_phone: '', logo_url: team.logo_url ?? '', founded_on: team.founded_on ?? '',
               });
               setOpenTeam(true);
             }}>تعديل</Button>
@@ -154,7 +153,7 @@ export default function TeamDetail() {
                         <div className="row" style={{ justifyContent: 'center' }}>
                           <Button variant="ghost" size="sm" onClick={() => {
                             setEditing(p);
-                            setForm({ full_name: p.full_name, jersey_number: p.jersey_number?.toString() ?? '', position: (p.position ?? '') as Position | '', birth_date: p.birth_date ?? '', city: p.city ?? '', is_captain: p.is_captain });
+                            setForm({ full_name: p.full_name, jersey_number: p.jersey_number?.toString() ?? '', position: (p.position ?? '') as Position | '', birth_date: '', city: p.city ?? '', is_captain: p.is_captain });
                             setOpenPlayer(true);
                           }}>تعديل</Button>
                           <Button variant="ghost" size="sm" onClick={() => setDelId(p.id)}>حذف</Button>
@@ -200,7 +199,6 @@ export default function TeamDetail() {
         <Field label="اسم الفريق"><Input value={teamForm.name} onChange={(e) => setTeamForm({ ...teamForm, name: e.target.value })} /></Field>
         <div className="field-row">
           <Field label="المدينة"><Input value={teamForm.city} onChange={(e) => setTeamForm({ ...teamForm, city: e.target.value })} /></Field>
-          <Field label="رقم التواصل"><Input value={teamForm.contact_phone} onChange={(e) => setTeamForm({ ...teamForm, contact_phone: e.target.value })} /></Field>
         </div>
         <div className="field-row">
           <Field label="المدرب"><Input value={teamForm.coach_name} onChange={(e) => setTeamForm({ ...teamForm, coach_name: e.target.value })} /></Field>

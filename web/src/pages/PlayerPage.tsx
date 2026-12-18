@@ -22,12 +22,12 @@ export default function PlayerPage() {
   useEffect(() => {
     if (!id) return;
     (async () => {
-      const { data: p } = await supabase.from('players').select('*').eq('id', id).maybeSingle();
+      const { data: p } = await supabase.from('players').select('id,team_id,user_id,full_name,photo_url,jersey_number,position,city,is_captain,status,created_at,updated_at').eq('id', id).maybeSingle();
       const row = (p as Player) ?? null;
       setPlayer(row);
       if (row) {
         const [t, s] = await Promise.all([
-          row.team_id ? supabase.from('teams').select('*').eq('id', row.team_id).maybeSingle() : Promise.resolve({ data: null }),
+          row.team_id ? supabase.from('teams').select('id,name,short_name,logo_url,photo_url,coach_name,manager_name,founded_on,city,format,owner_id,created_at,updated_at').eq('id', row.team_id).maybeSingle() : Promise.resolve({ data: null }),
           supabase.from('v_player_stats').select('matches_played,goals,assists,yellow_cards,red_cards').eq('player_id', id).maybeSingle(),
         ]);
         setTeam((t.data as Team) ?? null);

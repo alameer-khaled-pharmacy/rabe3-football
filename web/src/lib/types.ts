@@ -24,8 +24,8 @@ export interface Team {
   photo_url: string | null;
   coach_name: string | null;
   manager_name: string | null;
-  contact_phone: string | null;
-  contact_email: string | null;
+  contact_phone?: string | null;
+  contact_email?: string | null;
   founded_on: string | null;
   city: string | null;
   format: TeamFormat;
@@ -40,7 +40,7 @@ export interface Player {
   photo_url: string | null;
   jersey_number: number | null;
   position: Position | null;
-  birth_date: string | null;
+  birth_date?: string | null;
   city: string | null;
   is_captain: boolean;
   status: 'active' | 'injured' | 'left';

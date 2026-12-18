@@ -21,8 +21,8 @@ export default function SearchPage() {
     const t = setTimeout(async () => {
       const like = `%${term}%`;
       const [tt, pl, tr] = await Promise.all([
-        supabase.from('teams').select('*').ilike('name', like).limit(10),
-        supabase.from('players').select('*').ilike('full_name', like).limit(10),
+        supabase.from('teams').select('id,name,short_name,logo_url,photo_url,coach_name,manager_name,founded_on,city,format,owner_id,created_at,updated_at').ilike('name', like).limit(10),
+        supabase.from('players').select('id,team_id,user_id,full_name,photo_url,jersey_number,position,city,is_captain,status,created_at,updated_at').ilike('full_name', like).limit(10),
         supabase.from('tournaments').select('*').ilike('name', like).limit(10),
       ]);
       setTeams((tt.data as Team[]) ?? []);
