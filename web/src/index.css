@@ -95,9 +95,9 @@ label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); 
 .bottom-nav a { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: var(--muted); padding: 6px 10px; border-radius: 12px; font-weight: 700; }
 .bottom-nav a.active { color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
 .bottom-nav .ico { font-size: 18px; line-height: 1; }
-@media (min-width: 900px) { .bottom-nav { display: none; } .desktop-nav { display: flex; gap: 4px; } }
-.desktop-nav { display: none; }
-@media (min-width: 900px) { .desktop-nav { display: flex; } }
+.desktop-nav { display: flex; gap: 4px; }
+@media (min-width: 900px) { .bottom-nav { display: none; } }
+@media (max-width: 899px) { .desktop-nav { display: none; } }
 .desktop-nav a { padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 14px; color: var(--muted); }
 .desktop-nav a.active { color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
 
