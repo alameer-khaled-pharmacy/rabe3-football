@@ -14,8 +14,17 @@ export function teamPrimary(name: string, nameAr?: string | null) {
   return nameAr && nameAr.trim() ? nameAr : name;
 }
 
+const CLUB_PREFIXES = /^(?:\d+\.\s*)?(?:FC|AFC|AC|AS|SS|SSC|SV|TSG|VfB|VfL|SC|RC|RCD|CA|CF|UD|US|CD|GD|SK|FK|BK|IF|AFC)\s+/i;
+
+/** Drop club prefixes so the English line reads "Lazio", not "SS Lazio". */
+export function stripClubPrefix(name: string) {
+  let out = name.replace(CLUB_PREFIXES, '').trim();
+  out = out.replace(/^(?:\d+\.\s*)/, '').trim();
+  return out || name;
+}
+
 export function teamSecondary(name: string, nameAr?: string | null) {
-  return nameAr && nameAr.trim() ? name : '';
+  return nameAr && nameAr.trim() ? stripClubPrefix(name) : '';
 }
 
 export function fmtDate(value?: string | null) {
