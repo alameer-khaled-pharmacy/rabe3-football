@@ -1,0 +1,112 @@
+import { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { supabase } from '../lib/supabase';
+import { Card, Empty, Spinner, TeamLogo } from '../components/ui';
+import { fmtDate, fmtTime } from '../lib/format';
+
+interface Match {
+  id: string; utc_date: string; status: string; matchday: number | null;
+  home_team_name: string; home_team_crest: string | null;
+  away_team_name: string; away_team_crest: string | null;
+  home_score: number | null; away_score: number | null;
+}
+interface Standing {
+  position: number; team_id: string; team_name: string; team_crest: string | null;
+  played: number; won: number; drawn: number; lost: number; goal_difference: number; points: number;
+}
+interface Comp { name: string; emblem: string | null; area_name: string | null }
+
+export default function CompetitionDetail() {
+  const { id } = useParams<{ id: string }>();
+  const [comp, setComp] = useState<Comp | null>(null);
+  const [matches, setMatches] = useState<Match[]>([]);
+  const [table, setTable] = useState<Standing[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!id) return;
+    (async () => {
+      const [c, m, s] = await Promise.all([
+        supabase.from('ext_competitions').select('name,emblem,area_name').eq('id', id).maybeSingle(),
+        supabase.from('ext_matches').select('*').eq('competition_id', id).order('utc_date').limit(120),
+        supabase.from('ext_standings').select('*').eq('competition_id', id).order('position').limit(40),
+      ]);
+      setComp((c.data as Comp) ?? null);
+      setMatches((m.data as Match[]) ?? []);
+      setTable((s.data as Standing[]) ?? []);
+      setLoading(false);
+    })();
+  }, [id]);
+
+  if (loading) return <Spinner />;
+
+  const now = Date.now();
+  const upcoming = matches.filter((m) => m.status !== 'FINISHED' && new Date(m.utc_date).getTime() >= now - 3 * 3600 * 1000);
+  const results = matches.filter((m) => m.status === 'FINISHED').reverse();
+
+  const row = (m: Match) => (
+    <div key={m.id} className="match-row">
+      <div className="team home">
+        <span style={{ textAlign: 'right' }}>{m.home_team_name}</span>
+        <TeamLogo name={m.home_team_name} url={m.home_team_crest} />
+      </div>
+      <div style={{ textAlign: 'center' }}>
+        <div className={`score-pill ${m.home_score === null ? 'pending' : ''}`}>
+          {m.home_score === null ? fmtTime(m.utc_date) : `${m.home_score} - ${m.away_score}`}
+        </div>
+        <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>{fmtDate(m.utc_date)}</div>
+      </div>
+      <div className="team away">
+        <TeamLogo name={m.away_team_name} url={m.away_team_crest} />
+        <span>{m.away_team_name}</span>
+      </div>
+      {m.matchday ? <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--muted)' }}>جولة {m.matchday}</div> : null}
+    </div>
+  );
+
+  return (
+    <div>
+      <div className="hero">
+        <div className="row" style={{ gap: 12 }}>
+          {comp?.emblem ? <TeamLogo name={comp.name} url={comp.emblem} /> : null}
+          <div>
+            <h1 style={{ margin: 0 }}>{comp?.name ?? 'البطولة'}</h1>
+            <small style={{ color: 'rgba(255,255,255,.75)' }}>{comp?.area_name ?? ''}</small>
+          </div>
+        </div>
+      </div>
+
+      <Card>
+        <div className="card-head"><h2>المباريات الجاية</h2></div>
+        {upcoming.length ? upcoming.slice(0, 12).map(row) : <Empty icon="📅" title="مفيش مباريات جاية في البيانات" />}
+      </Card>
+
+      <Card>
+        <div className="card-head"><h2>آخر النتايج</h2></div>
+        {results.length ? results.slice(0, 12).map(row) : <Empty icon="📊" title="مفيش نتايج لسه" />}
+      </Card>
+
+      <Card>
+        <div className="card-head"><h2>الترتيب</h2></div>
+        {table.length ? (
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th className="team-cell">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>+/-</th><th>نقاط</th></tr></thead>
+              <tbody>
+                {table.map((r) => (
+                  <tr key={r.team_id}>
+                    <td>{r.position}</td>
+                    <td className="team-cell"><span className="row" style={{ gap: 8 }}><TeamLogo name={r.team_name} url={r.team_crest} />{r.team_name}</span></td>
+                    <td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td>
+                    <td>{r.goal_difference > 0 ? `+${r.goal_difference}` : r.goal_difference}</td>
+                    <td style={{ fontWeight: 900 }}>{r.points}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <Empty icon="📋" title="الترتيب لسه متحملش" sub="بيتم تحديثه من مزود البيانات" />}
+      </Card>
+    </div>
+  );
+}

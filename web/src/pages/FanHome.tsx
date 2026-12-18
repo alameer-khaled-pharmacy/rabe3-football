@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/Auth';
 import { Badge, Button, Card, Empty, Input, Spinner, TeamLogo, useToast } from '../components/ui';
 import { fmtDate, fmtTime } from '../lib/format';
+import WorldMatches from '../components/WorldMatches';
 import { initNotifications, notificationsSupported, sendTestNotification, syncMatchReminders } from '../lib/notify';
 
 interface ExtTeam { id: string; name: string; name_ar?: string | null; crest: string | null }
@@ -171,6 +172,7 @@ export default function FanHome() {
         ) : (
           <Empty icon="⚽" title="مفيش نتايج للبحث ده" sub="جرّب اسم تاني بالعربي أو بالإنجليزي" />
         )}
+        <WorldMatches />
       </div>
     );
   }
@@ -218,6 +220,8 @@ export default function FanHome() {
           <Button variant="ghost" size="sm" style={{ color: '#fff', borderColor: 'rgba(255,255,255,.4)' }} onClick={() => { setPicking(true); setQ(''); }}>تغيير</Button>
         </div>
       </div>
+
+      <WorldMatches />
 
       <Card>
         <div className="card-head"><h2>الماتش الجاي</h2></div>

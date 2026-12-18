@@ -1,4 +1,6 @@
 import Splash from './components/Splash';
+import Competitions from './pages/Competitions';
+import CompetitionDetail from './pages/CompetitionDetail';
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import Home from './pages/Home';
@@ -27,6 +29,9 @@ export default function App() {
           <Route path="manage" element={<Home />} />
           <Route path="teams" element={<Teams />} />
           <Route path="teams/:id" element={<TeamDetail />} />
+          <Route path="competitions" element={<Competitions />} />
+          <Route path="competitions/:id" element={<CompetitionDetail />} />
+          <Route path="my-tournaments" element={<Tournaments />} />
           <Route path="tournaments" element={<Tournaments />} />
           <Route path="tournaments/:id" element={<TournamentDetail />} />
           <Route path="tournaments/:id/draw" element={<DrawPage />} />

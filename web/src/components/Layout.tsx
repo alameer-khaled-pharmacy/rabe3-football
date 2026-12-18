@@ -6,7 +6,7 @@ import { initials } from '../lib/format';
 const NAV = [
   { to: '/', label: 'الرئيسية', icon: '🏠' },
   { to: '/matches', label: 'المباريات', icon: '⚽' },
-  { to: '/tournaments', label: 'البطولات', icon: '🏆' },
+  { to: '/competitions', label: 'البطولات', icon: '🏆' },
   { to: '/profile', label: 'حسابي', icon: '👤' },
 ];
 
