@@ -1,0 +1,242 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { supabase } from '../lib/supabase';
+import { useAuth } from '../context/Auth';
+import { Badge, Button, Card, Empty, Input, Spinner, TeamLogo, useToast } from '../components/ui';
+import { fmtDate, fmtTime } from '../lib/format';
+
+interface ExtTeam { id: string; name: string; crest: string | null }
+interface ExtMatch {
+  id: string; competition_id: string; competition_name: string; utc_date: string; status: string;
+  home_team_id: string; home_team_name: string; home_team_crest: string | null;
+  away_team_id: string; away_team_name: string; away_team_crest: string | null;
+  home_score: number | null; away_score: number | null; matchday: number | null;
+}
+interface ExtStanding {
+  competition_id: string; position: number; team_id: string; team_name: string; team_crest: string | null;
+  played: number; won: number; drawn: number; lost: number; goals_for: number; goals_against: number;
+  goal_difference: number; points: number;
+}
+
+const LS_KEY = 'rf-favorite-team';
+
+export default function FanHome() {
+  const { profile } = useAuth();
+  const { push } = useToast();
+  const [loading, setLoading] = useState(true);
+  const [fav, setFav] = useState<{ id: string; name: string } | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [q, setQ] = useState('');
+  const [teams, setTeams] = useState<ExtTeam[]>([]);
+  const [matches, setMatches] = useState<ExtMatch[]>([]);
+  const [table, setTable] = useState<ExtStanding[]>([]);
+  const [freshness, setFreshness] = useState<{ last_success_at: string | null; status: string | null } | null>(null);
+
+  // load saved choice
+  useEffect(() => {
+    (async () => {
+      let local: { id: string; name: string } | null = null;
+      try { local = JSON.parse(localStorage.getItem(LS_KEY) ?? 'null'); } catch { local = null; }
+      if (profile) {
+        const { data } = await supabase.from('user_prefs').select('favorite_team_id,favorite_team_name').eq('user_id', profile.id).maybeSingle();
+        if (data?.favorite_team_id) local = { id: data.favorite_team_id, name: data.favorite_team_name ?? '' };
+      }
+      setFav(local);
+      setPicking(!local);
+      setLoading(false);
+    })();
+  }, [profile]);
+
+  // team search for the picker
+  useEffect(() => {
+    if (!picking) return;
+    const term = q.trim();
+    (async () => {
+      let query = supabase.from('ext_teams').select('id,name,crest').order('name').limit(40);
+      if (term.length >= 2) query = query.ilike('name', `%${term}%`);
+      const { data } = await query;
+      setTeams((data as ExtTeam[]) ?? []);
+    })();
+  }, [q, picking]);
+
+  // data for the followed team
+  useEffect(() => {
+    if (!fav) return;
+    (async () => {
+      const [ms, fresh] = await Promise.all([
+        supabase.from('ext_matches').select('*').or(`home_team_id.eq.${fav.id},away_team_id.eq.${fav.id}`).order('utc_date').limit(60),
+        supabase.from('provider_sync').select('last_success_at,status').eq('id', 'football-data:matches').maybeSingle(),
+      ]);
+      setMatches((ms.data as ExtMatch[]) ?? []);
+      setFreshness((fresh.data as { last_success_at: string | null; status: string | null }) ?? null);
+    })();
+  }, [fav]);
+
+  const compId = useMemo(() => {
+    const finished = matches.find((m) => m.status === 'FINISHED' || m.status === 'IN_PLAY');
+    return (finished ?? matches[0])?.competition_id ?? null;
+  }, [matches]);
+
+  useEffect(() => {
+    if (!compId) { setTable([]); return; }
+    (async () => {
+      const { data } = await supabase.from('ext_standings').select('*').eq('competition_id', compId).order('position').limit(30);
+      setTable((data as ExtStanding[]) ?? []);
+    })();
+  }, [compId]);
+
+  const choose = async (t: ExtTeam) => {
+    setFav({ id: t.id, name: t.name });
+    localStorage.setItem(LS_KEY, JSON.stringify({ id: t.id, name: t.name }));
+    setPicking(false);
+    if (profile) {
+      const { error } = await supabase.from('user_prefs').upsert({
+        user_id: profile.id, favorite_team_id: t.id, favorite_team_name: t.name, updated_at: new Date().toISOString(),
+      }, { onConflict: 'user_id' });
+      if (error) push('اتحفظ على الجهاز، بس مش على حسابك', 'error');
+    }
+  };
+
+  if (loading) return <Spinner />;
+
+  if (picking) {
+    return (
+      <div>
+        <div className="hero">
+          <h1>اختار فريقك</h1>
+          <p>هنتابع مبارياته ونتايجه وترتيب بطولته، وتبعته لك تنبيه قبل كل ماتش.</p>
+        </div>
+        <Card>
+          <Input autoFocus placeholder="ابحث باسم الفريق" value={q} onChange={(e) => setQ(e.target.value)} />
+        </Card>
+        {teams.length ? (
+          <Card>
+            {teams.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => choose(t)}
+                className="row between"
+                style={{ width: '100%', background: 'transparent', border: 0, borderBottom: '1px solid var(--border)', padding: '10px 0', cursor: 'pointer', color: 'inherit' }}
+              >
+                <span className="row" style={{ gap: 10 }}>
+                  <TeamLogo name={t.name} url={t.crest} />
+                  <span style={{ fontWeight: 700 }}>{t.name}</span>
+                </span>
+                <span className="muted">›</span>
+              </button>
+            ))}
+          </Card>
+        ) : (
+          <Empty icon="⚽" title="مفيش فرق متاحة لسه" sub="بيانات الفرق بتوصل من مزود البيانات — لسه مفيش تحديث" />
+        )}
+      </div>
+    );
+  }
+
+  const now = Date.now();
+  const upcoming = matches.filter((m) => m.status !== 'FINISHED' && new Date(m.utc_date).getTime() >= now - 3 * 3600 * 1000);
+  const results = matches.filter((m) => m.status === 'FINISHED').reverse();
+  const nextMatch = upcoming[0];
+  const lastResult = results[0];
+  const todayMatches = matches.filter((m) => {
+    const d = new Date(m.utc_date);
+    const t = new Date();
+    return d.getFullYear() === t.getFullYear() && d.getMonth() === t.getMonth() && d.getDate() === t.getDate();
+  });
+
+  const scoreLine = (m: ExtMatch) =>
+    m.home_score === null || m.away_score === null ? fmtTime(m.utc_date) : `${m.home_score} - ${m.away_score}`;
+
+  const matchRow = (m: ExtMatch) => (
+    <div key={m.id} className="match-row">
+      <div className="team home">
+        <span style={{ textAlign: 'right' }}>{m.home_team_name}</span>
+        <TeamLogo name={m.home_team_name} url={m.home_team_crest} />
+      </div>
+      <div style={{ textAlign: 'center' }}>
+        <div className={`score-pill ${m.home_score === null ? 'pending' : ''}`}>{scoreLine(m)}</div>
+        <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>{fmtDate(m.utc_date)}</div>
+      </div>
+      <div className="team away">
+        <TeamLogo name={m.away_team_name} url={m.away_team_crest} />
+        <span>{m.away_team_name}</span>
+      </div>
+      <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--muted)' }}>{m.competition_name}{m.matchday ? ` · جولة ${m.matchday}` : ''}</div>
+    </div>
+  );
+
+  return (
+    <div>
+      <div className="hero">
+        <div className="row between">
+          <div>
+            <small style={{ color: 'rgba(255,255,255,.75)' }}>فريقك</small>
+            <h1 style={{ margin: 0 }}>{fav?.name}</h1>
+          </div>
+          <Button variant="ghost" size="sm" style={{ color: '#fff', borderColor: 'rgba(255,255,255,.4)' }} onClick={() => { setPicking(true); setQ(''); }}>تغيير</Button>
+        </div>
+      </div>
+
+      <Card>
+        <div className="card-head"><h2>الماتش الجاي</h2></div>
+        {nextMatch ? matchRow(nextMatch) : <Empty icon="📅" title="مفيش ماتشات قادمة في البيانات" />}
+      </Card>
+
+      <Card>
+        <div className="card-head"><h2>آخر نتيجة</h2></div>
+        {lastResult ? matchRow(lastResult) : <Empty icon="📊" title="مفيش نتايج لسه" />}
+      </Card>
+
+      {todayMatches.length > 0 && (
+        <Card>
+          <div className="card-head"><h2>ماتشات النهاردة</h2></div>
+          {todayMatches.map(matchRow)}
+        </Card>
+      )}
+
+      <Card>
+        <div className="card-head">
+          <h2>ترتيب البطولة</h2>
+          {compId ? <Badge>{table[0]?.competition_id ?? compId}</Badge> : null}
+        </div>
+        {table.length ? (
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th className="team-cell">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>+/-</th><th>نقاط</th></tr></thead>
+              <tbody>
+                {table.map((r) => (
+                  <tr key={`${r.competition_id}-${r.team_id}`} style={r.team_id === fav?.id ? { background: 'color-mix(in srgb, var(--primary) 10%, transparent)', fontWeight: 800 } : undefined}>
+                    <td>{r.position}</td>
+                    <td className="team-cell">
+                      <span className="row" style={{ justifyContent: 'flex-start', gap: 8 }}>
+                        <TeamLogo name={r.team_name} url={r.team_crest} />
+                        <span>{r.team_name}</span>
+                      </span>
+                    </td>
+                    <td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td>
+                    <td>{r.goal_difference}</td><td style={{ fontWeight: 900 }}>{r.points}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <Empty icon="📋" title="الترتيب لسه متحملش" sub="بيتم تحديثه من مزود البيانات كل ربع ساعة" />}
+      </Card>
+
+      <Card>
+        <p className="small muted" style={{ margin: 0 }}>
+          {freshness?.last_success_at
+            ? `آخر تحديث للبيانات: ${new Date(freshness.last_success_at).toLocaleString('ar-EG')}`
+            : 'لسه مفيش تحديث ناجح من مزود البيانات.'}
+          {' '}النتايج على الخطة المجانية بتوصل متأخرة، مش لحظية.
+        </p>
+      </Card>
+
+      <div className="row wrap">
+        <Link to="/matches" className="btn ghost sm">كل المباريات</Link>
+        <Link to="/tournaments" className="btn ghost sm">البطولات المحلية</Link>
+        {profile?.role === 'admin' ? <Link to="/manage" className="btn ghost sm">لوحة الإدارة</Link> : null}
+      </div>
+    </div>
+  );
+}

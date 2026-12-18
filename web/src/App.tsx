@@ -12,6 +12,7 @@ import Profile from './pages/Profile';
 import Admin from './pages/Admin';
 import PlayerPage from './pages/PlayerPage';
 import SearchPage from './pages/SearchPage';
+import FanHome from './pages/FanHome';
 
 export default function App() {
   return (
@@ -19,7 +20,8 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route element={<Layout />}>
-          <Route index element={<Home />} />
+          <Route index element={<FanHome />} />
+          <Route path="manage" element={<Home />} />
           <Route path="teams" element={<Teams />} />
           <Route path="teams/:id" element={<TeamDetail />} />
           <Route path="tournaments" element={<Tournaments />} />
