@@ -54,7 +54,6 @@ export default function TeamDetail() {
       full_name: form.full_name.trim(),
       jersey_number: form.jersey_number ? Number(form.jersey_number) : null,
       position: form.position || null,
-      birth_date: form.birth_date || null,
       city: form.city.trim() || null,
       is_captain: form.is_captain,
     };
@@ -82,7 +81,6 @@ export default function TeamDetail() {
       city: teamForm.city.trim() || null,
       coach_name: teamForm.coach_name.trim() || null,
       manager_name: teamForm.manager_name.trim() || null,
-      contact_phone: teamForm.contact_phone.trim() || null,
       logo_url: teamForm.logo_url.trim() || null,
       founded_on: teamForm.founded_on || null,
     }).eq('id', team.id);
@@ -185,7 +183,6 @@ export default function TeamDetail() {
           </Field>
         </div>
         <div className="field-row">
-          <Field label="تاريخ الميلاد"><Input type="date" value={form.birth_date} onChange={(e) => setForm({ ...form, birth_date: e.target.value })} /></Field>
           <Field label="المدينة"><Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></Field>
         </div>
         <label className="row" style={{ gap: 8, marginBottom: 12 }}>

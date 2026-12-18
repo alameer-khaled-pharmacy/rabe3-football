@@ -13,7 +13,7 @@ export default function Teams() {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState({ name: '', city: '', format: 'eleven' as TeamFormat, coach_name: '', manager_name: '', contact_phone: '', founded_on: '', logo_url: '' });
+  const [form, setForm] = useState({ name: '', city: '', format: 'eleven' as TeamFormat, coach_name: '', manager_name: '', founded_on: '', logo_url: '' });
 
   const load = async () => {
     const { data } = await supabase.from('teams').select('*').order('created_at', { ascending: false });
@@ -32,7 +32,6 @@ export default function Teams() {
       format: form.format,
       coach_name: form.coach_name.trim() || null,
       manager_name: form.manager_name.trim() || null,
-      contact_phone: form.contact_phone.trim() || null,
       founded_on: form.founded_on || null,
       logo_url: form.logo_url.trim() || null,
       owner_id: profile.id,
@@ -41,7 +40,7 @@ export default function Teams() {
     if (error) { push(error.message, 'error'); return; }
     push('تم إنشاء الفريق');
     setOpen(false);
-    setForm({ name: '', city: '', format: 'eleven', coach_name: '', manager_name: '', contact_phone: '', founded_on: '', logo_url: '' });
+    setForm({ name: '', city: '', format: 'eleven', coach_name: '', manager_name: '', founded_on: '', logo_url: '' });
     load();
   };
 
@@ -86,7 +85,6 @@ export default function Teams() {
           <Field label="مدير الفريق"><Input value={form.manager_name} onChange={(e) => setForm({ ...form, manager_name: e.target.value })} /></Field>
         </div>
         <div className="field-row">
-          <Field label="رقم التواصل"><Input value={form.contact_phone} onChange={(e) => setForm({ ...form, contact_phone: e.target.value })} inputMode="tel" /></Field>
           <Field label="تاريخ التأسيس"><Input type="date" value={form.founded_on} onChange={(e) => setForm({ ...form, founded_on: e.target.value })} /></Field>
         </div>
         <Field label="لينك الشعار (اختياري)" hint="حط رابط صورة الشعار"><Input value={form.logo_url} onChange={(e) => setForm({ ...form, logo_url: e.target.value })} dir="ltr" /></Field>
