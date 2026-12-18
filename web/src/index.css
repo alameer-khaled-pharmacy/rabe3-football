@@ -243,12 +243,15 @@ tbody tr:hover { background: color-mix(in srgb, var(--primary) 5%, transparent);
 .bp-brand-text { font-weight: 900; font-size: 17px; letter-spacing: .3px; color: rgba(255,255,255,.85); white-space: nowrap; }
 .splash { position: fixed; inset: 0; z-index: 9999; background: #04100b; overflow: hidden; display: grid; place-items: center; transition: opacity .5s ease; }
 .splash-out { opacity: 0; }
-.splash-crowd { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; will-change: transform, opacity; animation: wall-open 2.2s cubic-bezier(.16,.84,.28,1) both; }
-.splash-veil { position: absolute; inset: 0; background: radial-gradient(46% 30% at 50% 50%, rgba(4,16,11,.55) 0%, rgba(4,16,11,.35) 45%, rgba(4,16,11,.72) 100%); }
+.splash-wall { position: absolute; inset: -4%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; filter: brightness(.62) saturate(.9) blur(.3px); transform-origin: 50% 50%; will-change: transform, opacity; animation: wall-open 2.2s cubic-bezier(.16,.84,.28,1) both; }
+.splash-tile { aspect-ratio: 1 / 1; border-radius: 10px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.05); display: grid; place-items: center; padding: 7px; }
+.splash-tile img { width: 100%; height: 100%; object-fit: contain; }
+.splash-veil { position: absolute; inset: 0; background: radial-gradient(40% 26% at 50% 50%, rgba(4,16,11,.08) 0%, rgba(4,16,11,.70) 44%, rgba(4,16,11,.93) 82%); }
 .splash-logo { position: relative; display: grid; justify-items: center; gap: 12px; will-change: transform, opacity; animation: logo-settle 2.6s cubic-bezier(.2,.7,.2,1) both; }
 .splash-glow { position: absolute; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(216,243,107,.32) 0%, rgba(216,243,107,0) 70%); }
-.splash-logo-img { width: min(74vw, 380px); height: auto; position: relative; filter: drop-shadow(0 18px 40px rgba(0,0,0,.6)); }
-.splash-tag { font-size: 16px; font-weight: 800; color: rgba(255,255,255,.86); position: relative; text-shadow: 0 6px 18px rgba(0,0,0,.7); }
+.splash-mark { width: 104px; height: 104px; border-radius: 26px; display: grid; place-items: center; font-size: 42px; font-weight: 900; color: #05130d; background: linear-gradient(145deg, #e6ff8a, #8fd14f); box-shadow: 0 20px 60px rgba(0,0,0,.55); position: relative; }
+.splash-word { font-size: 30px; font-weight: 900; letter-spacing: .4px; color: #fff; position: relative; text-shadow: 0 8px 26px rgba(0,0,0,.8); }
+.splash-tag { font-size: 15px; font-weight: 700; color: rgba(255,255,255,.8); position: relative; }
 @keyframes wall-open {
   0% { opacity: 0; transform: scale(.28); }
   45% { opacity: .85; }
