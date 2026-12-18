@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { Card, Empty, Spinner, TeamLogo } from '../components/ui';
+import { Card, Empty, ScoreLine, Spinner, TeamLogo } from '../components/ui';
 import { fmtDate, fmtTime, teamPrimary, teamSecondary } from '../lib/format';
 
 interface Match {
@@ -60,7 +60,7 @@ export default function CompetitionDetail() {
       </div>
       <div style={{ textAlign: 'center' }}>
         <div className={`score-pill ${m.home_score === null ? 'pending' : ''}`}>
-          {m.home_score === null ? fmtTime(m.utc_date) : `${m.home_score} - ${m.away_score}`}
+          {m.home_score === null ? fmtTime(m.utc_date) : <ScoreLine home={m.home_score} away={m.away_score} />}
         </div>
         <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>{fmtDate(m.utc_date)}</div>
       </div>

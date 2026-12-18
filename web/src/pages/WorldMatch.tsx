@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/Auth';
-import { Badge, Button, Card, Empty, Spinner, TeamLogo, useToast } from '../components/ui';
+import { Badge, Button, Card, Empty, ScoreLine, Spinner, TeamLogo, useToast } from '../components/ui';
 import { fmtDate, fmtTime, teamPrimary, teamSecondary } from '../lib/format';
 
 interface M {
@@ -108,7 +108,7 @@ export default function WorldMatch() {
             </span>
           </div>
           <div style={{ fontSize: 30, fontWeight: 900, color: '#fff' }}>
-            {m.home_score === null ? fmtTime(m.utc_date) : `${m.home_score} - ${m.away_score}`}
+            {m.home_score === null ? fmtTime(m.utc_date) : <ScoreLine home={m.home_score} away={m.away_score} />}
           </div>
           <div className="team away" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <TeamLogo name={m.away_team_name} url={m.away_team_crest} />

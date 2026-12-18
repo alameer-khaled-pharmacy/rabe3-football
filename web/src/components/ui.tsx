@@ -109,3 +109,15 @@ export function Confirm({ open, title, body, confirmText = 'تأكيد', onConfi
     </Modal>
   );
 }
+
+/** Home score on the right, away on the left, matching RTL reading order. */
+export function ScoreLine({ home, away }: { home: number | null; away: number | null }) {
+  if (home === null || away === null) return null;
+  return (
+    <span className="score-line">
+      <span>{home}</span>
+      <span className="dash">-</span>
+      <span>{away}</span>
+    </span>
+  );
+}

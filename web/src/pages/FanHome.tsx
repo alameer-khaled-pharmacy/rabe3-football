@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/Auth';
-import { Badge, Button, Card, Empty, Input, Spinner, TeamLogo, useToast } from '../components/ui';
+import { Badge, Button, Card, Empty, Input, ScoreLine, Spinner, TeamLogo, useToast } from '../components/ui';
 import { fmtDate, fmtTime } from '../lib/format';
 import WorldMatches from '../components/WorldMatches';
 import { initNotifications, notificationsSupported, sendTestNotification, syncMatchReminders } from '../lib/notify';
@@ -189,7 +189,7 @@ export default function FanHome() {
   });
 
   const scoreLine = (m: ExtMatch) =>
-    m.home_score === null || m.away_score === null ? fmtTime(m.utc_date) : `${m.home_score} - ${m.away_score}`;
+    m.home_score === null || m.away_score === null ? fmtTime(m.utc_date) : null;
 
   const matchRow = (m: ExtMatch) => (
     <div key={m.id} className="match-row">
@@ -198,7 +198,9 @@ export default function FanHome() {
         <TeamLogo name={m.home_team_name} url={m.home_team_crest} />
       </div>
       <div style={{ textAlign: 'center' }}>
-        <div className={`score-pill ${m.home_score === null ? 'pending' : ''}`}>{scoreLine(m)}</div>
+        <div className={`score-pill ${m.home_score === null ? 'pending' : ''}`}>
+          {scoreLine(m) ?? <ScoreLine home={m.home_score} away={m.away_score} />}
+        </div>
         <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>{fmtDate(m.utc_date)}</div>
       </div>
       <div className="team away">

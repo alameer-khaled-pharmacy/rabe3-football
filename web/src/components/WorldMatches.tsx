@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { Card, Empty, TeamLogo } from './ui';
+import { Card, Empty, ScoreLine, TeamLogo } from './ui';
 import { dayKey, fmtTime, teamPrimary, teamSecondary } from '../lib/format';
 
 interface M {
@@ -60,7 +60,7 @@ export default function WorldMatches() {
       </div>
       <div style={{ textAlign: 'center' }}>
         <div className={`score-pill ${m.home_score === null ? 'pending' : ''}`}>
-          {m.home_score === null ? fmtTime(m.utc_date) : `${m.home_score} - ${m.away_score}`}
+          {m.home_score === null ? fmtTime(m.utc_date) : <ScoreLine home={m.home_score} away={m.away_score} />}
         </div>
       </div>
       <div className="team away">
