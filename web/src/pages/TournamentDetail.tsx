@@ -165,6 +165,7 @@ export default function TournamentDetail() {
               {(Object.keys(STATUS_LABELS) as TournamentStatus[]).map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
             </Select>
             {!hasFixtures ? <Button size="sm" disabled={busy || teams.length < 2} onClick={generate}>توليد جدول المباريات</Button> : null}
+            <Link to={`/tournaments/${t.id}/draw`} className="btn sm soft">القرعة</Link>
             {t.system === 'groups_knockout' && hasFixtures && knockoutMatches.length === 0 ? (
               <Button size="sm" variant="soft" disabled={busy} onClick={advanceGroups}>تأهيل المتصدرين وبناء خروج المغلوب</Button>
             ) : null}

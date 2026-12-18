@@ -13,6 +13,7 @@ import Admin from './pages/Admin';
 import PlayerPage from './pages/PlayerPage';
 import SearchPage from './pages/SearchPage';
 import FanHome from './pages/FanHome';
+import DrawPage from './pages/DrawPage';
 
 export default function App() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="teams/:id" element={<TeamDetail />} />
           <Route path="tournaments" element={<Tournaments />} />
           <Route path="tournaments/:id" element={<TournamentDetail />} />
+          <Route path="tournaments/:id/draw" element={<DrawPage />} />
           <Route path="matches" element={<Matches />} />
           <Route path="matches/:id" element={<MatchDetail />} />
           <Route path="players/:id" element={<PlayerPage />} />
