@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { CREST_WALL } from '../assets/crestWall';
+import crowd from '../assets/splash-crowd.svg';
+import logo from '../assets/logo.svg';
 import sound from '../assets/splash.mp3';
 
 const SHOWN_KEY = 'rf-splash-shown';
@@ -42,23 +43,13 @@ export default function Splash() {
     window.setTimeout(() => setVisible(false), 180);
   };
 
-  // three passes over the same URLs: the browser fetches each crest once
-  const tiles = [...CREST_WALL, ...CREST_WALL, ...CREST_WALL];
-
   return (
     <div className={`splash ${leaving ? 'splash-out' : ''}`} onClick={skip} role="presentation">
-      <div className="splash-wall" aria-hidden="true">
-        {tiles.map((u, i) => (
-          <span className="splash-tile" key={`${u}-${i}`}>
-            <img src={u} alt="" loading="eager" decoding="async" />
-          </span>
-        ))}
-      </div>
+      <img className="splash-crowd" src={crowd} alt="" aria-hidden="true" />
       <div className="splash-veil" aria-hidden="true" />
       <div className="splash-logo">
         <span className="splash-glow" aria-hidden="true" />
-        <span className="splash-mark">R3</span>
-        <span className="splash-word">Rabe3 Football</span>
+        <img className="splash-logo-img" src={logo} alt="Rabe3 Football" />
         <span className="splash-tag">كل الكورة في مكان واحد</span>
       </div>
     </div>

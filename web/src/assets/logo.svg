@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe89a"/><stop offset="42%" stop-color="#e9b62c"/>
+      <stop offset="74%" stop-color="#b8801a"/><stop offset="100%" stop-color="#f4cf5e"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="40%" stop-color="#e3e8ec"/>
+      <stop offset="72%" stop-color="#98a2aa"/><stop offset="100%" stop-color="#eef2f5"/>
+    </linearGradient>
+    <linearGradient id="ballg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="62%" stop-color="#dde2e6"/><stop offset="100%" stop-color="#939ba1"/>
+    </linearGradient>
+    <linearGradient id="arc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8a5f12" stop-opacity="0"/><stop offset="22%" stop-color="#e2b034"/>
+      <stop offset="50%" stop-color="#fff0b8"/><stop offset="78%" stop-color="#e2b034"/><stop offset="100%" stop-color="#8a5f12" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M90 560 C 320 690, 880 690, 1110 560" fill="none" stroke="url(#arc)" stroke-width="22" stroke-linecap="round"/>
+  <g transform="translate(600 300)">
+    <circle r="128" fill="url(#ballg)" stroke="#39424a" stroke-width="4.5" stroke-opacity=".5"/>
+    <g fill="#39424a">
+      <path d="M0 -58.9 L55.0 -17.9 L34.6 49.9 L-34.6 49.9 L-55.0 -17.9 Z"/>
+      <path d="M0 -128 L29.4 -96.0 L-29.4 -96.0 Z" opacity=".9"/>
+      <path d="M119.0 -43.5 L84.5 -15.4 L58.9 -58.9 Z" opacity=".9"/>
+      <path d="M-119.0 -43.5 L-84.5 -15.4 L-58.9 -58.9 Z" opacity=".9"/>
+      <path d="M73.0 105.0 L46.1 64.0 L-46.1 64.0 L-73.0 105.0 Z" opacity=".9"/>
+    </g>
+  </g>
+  <g transform="translate(600 70)">
+    <path d="M-125.0 92 L-125.0 20.24 L-65.0 57.04 L0 0 L65.0 57.04 L125.0 20.24 L125.0 92 Z"
+          fill="url(#gold)" stroke="#7d5510" stroke-width="8" stroke-linejoin="round"/>
+    <rect x="-125.0" y="92" width="250" height="25.76" rx="8" fill="url(#gold)" stroke="#7d5510" stroke-width="8"/>
+    <circle cx="0" cy="105" r="8" fill="#b3202a"/>
+    <circle cx="-65" cy="105" r="6" fill="#b3202a"/>
+    <circle cx="65" cy="105" r="6" fill="#b3202a"/>
+  </g>
+  <text x="600" y="512" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="208" letter-spacing="-6"
+        stroke="#22262a" stroke-width="14" paint-order="stroke" stroke-linejoin="round">
+    <tspan fill="url(#silver)">Rabe</tspan><tspan fill="url(#gold)">3</tspan>
+  </text>
+  <text x="600" y="632" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="104" letter-spacing="18"
+        fill="url(#gold)" stroke="#22262a" stroke-width="10" paint-order="stroke" stroke-linejoin="round">FOOTBALL</text>
+</svg>

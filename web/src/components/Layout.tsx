@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import UpdateBanner from './UpdateBanner';
+import brandLogo from '../assets/logo.svg';
 import { useAuth } from '../context/Auth';
 import { initials } from '../lib/format';
 
@@ -29,11 +30,8 @@ export default function Layout() {
     <div className="app">
       <header className="topbar">
         <Link to="/" className="brand">
-          <span className="brand-mark">R3</span>
-          <span>
-            Rabe3 Football
-            <small>إدارة كرة القدم والبطولات</small>
-          </span>
+          <img className="brand-logo" src={brandLogo} alt="Rabe3 Football" />
+          <small className="brand-tag">كل الكورة في مكان واحد</small>
         </Link>
         <nav className="desktop-nav">
           {items.map((n) => (

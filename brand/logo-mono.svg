@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700">
+  <g fill="#111111">
+    <g transform="translate(600 300)">
+    <circle r="128" fill="#111111" stroke="#111111" stroke-width="4.5" stroke-opacity="0"/>
+    <g fill="#111111">
+      <path d="M0 -58.9 L55.0 -17.9 L34.6 49.9 L-34.6 49.9 L-55.0 -17.9 Z"/>
+      <path d="M0 -128 L29.4 -96.0 L-29.4 -96.0 Z" opacity=".9"/>
+      <path d="M119.0 -43.5 L84.5 -15.4 L58.9 -58.9 Z" opacity=".9"/>
+      <path d="M-119.0 -43.5 L-84.5 -15.4 L-58.9 -58.9 Z" opacity=".9"/>
+      <path d="M73.0 105.0 L46.1 64.0 L-46.1 64.0 L-73.0 105.0 Z" opacity=".9"/>
+    </g>
+  </g>
+    <g transform="translate(600 70)">
+    <path d="M-125.0 92 L-125.0 20.24 L-65.0 57.04 L0 0 L65.0 57.04 L125.0 20.24 L125.0 92 Z"
+          fill="#111111" stroke="#111111" stroke-width="8" stroke-linejoin="round"/>
+    <rect x="-125.0" y="92" width="250" height="25.76" rx="8" fill="#111111" stroke="#111111" stroke-width="8"/>
+    <circle cx="0" cy="105" r="8" fill="#111111"/>
+    <circle cx="-65" cy="105" r="6" fill="#111111"/>
+    <circle cx="65" cy="105" r="6" fill="#111111"/>
+  </g>
+  </g>
+  <text x="600" y="512" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="208" letter-spacing="-6" fill="#111111">Rabe3</text>
+  <text x="600" y="632" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="104" letter-spacing="18" fill="#111111">FOOTBALL</text>
+</svg>

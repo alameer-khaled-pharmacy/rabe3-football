@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe89a"/><stop offset="42%" stop-color="#e9b62c"/>
+      <stop offset="74%" stop-color="#b8801a"/><stop offset="100%" stop-color="#f4cf5e"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="40%" stop-color="#e3e8ec"/>
+      <stop offset="72%" stop-color="#98a2aa"/><stop offset="100%" stop-color="#eef2f5"/>
+    </linearGradient>
+    <linearGradient id="ballg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="62%" stop-color="#dde2e6"/><stop offset="100%" stop-color="#939ba1"/>
+    </linearGradient>
+    <linearGradient id="arc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8a5f12" stop-opacity="0"/><stop offset="22%" stop-color="#e2b034"/>
+      <stop offset="50%" stop-color="#fff0b8"/><stop offset="78%" stop-color="#e2b034"/><stop offset="100%" stop-color="#8a5f12" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="#05130d"/>
+  <g transform="translate(256 206)">
+    <circle r="104" fill="url(#ballg)" stroke="#39424a" stroke-width="3.6" stroke-opacity=".5"/>
+    <g fill="#39424a">
+      <path d="M0 -47.8 L44.7 -14.6 L28.1 40.6 L-28.1 40.6 L-44.7 -14.6 Z"/>
+      <path d="M0 -104 L23.9 -78.0 L-23.9 -78.0 Z" opacity=".9"/>
+      <path d="M96.7 -35.4 L68.6 -12.5 L47.8 -47.8 Z" opacity=".9"/>
+      <path d="M-96.7 -35.4 L-68.6 -12.5 L-47.8 -47.8 Z" opacity=".9"/>
+      <path d="M59.3 85.3 L37.4 52.0 L-37.4 52.0 L-59.3 85.3 Z" opacity=".9"/>
+    </g>
+  </g>
+  <g transform="translate(256 44)">
+    <path d="M-98.0 72 L-98.0 15.84 L-50.96 44.64 L0 0 L50.96 44.64 L98.0 15.84 L98.0 72 Z"
+          fill="url(#gold)" stroke="#7d5510" stroke-width="6" stroke-linejoin="round"/>
+    <rect x="-98.0" y="72" width="196" height="20.160000000000004" rx="6" fill="url(#gold)" stroke="#7d5510" stroke-width="6"/>
+    <circle cx="0" cy="82" r="6" fill="#b3202a"/>
+    <circle cx="-51" cy="82" r="5" fill="#b3202a"/>
+    <circle cx="51" cy="82" r="5" fill="#b3202a"/>
+  </g>
+  <text x="256" y="452" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="150" letter-spacing="-4"
+        stroke="#22262a" stroke-width="10" paint-order="stroke" stroke-linejoin="round">
+    <tspan fill="url(#silver)">R</tspan><tspan fill="url(#gold)">3</tspan>
+  </text>
+</svg>

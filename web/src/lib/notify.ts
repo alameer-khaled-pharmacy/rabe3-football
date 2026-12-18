@@ -73,6 +73,7 @@ export async function syncMatchReminders(matches: ReminderMatch[]) {
           title: 'بعد نص ساعة',
           body: `${title} · المباراة قربت`,
           channelId: MATCH_CHANNEL,
+        smallIcon: 'ic_stat_rabe3',
           schedule: { at: new Date(early), allowWhileIdle: true },
         });
       }
@@ -81,6 +82,7 @@ export async function syncMatchReminders(matches: ReminderMatch[]) {
         title: 'المباراة بدأت',
         body: title,
         channelId: MATCH_CHANNEL,
+        smallIcon: 'ic_stat_rabe3',
         schedule: { at: new Date(kickoff), allowWhileIdle: true },
       });
     }
@@ -102,6 +104,7 @@ export async function sendTestNotification() {
           title: 'إشعار تجريبي',
           body: 'لو وصلت الرسالة دي، الإشعارات شغالة على الموبايل.',
           channelId: MATCH_CHANNEL,
+        smallIcon: 'ic_stat_rabe3',
           schedule: { at: new Date(Date.now() + 8000), allowWhileIdle: true },
         },
       ],
