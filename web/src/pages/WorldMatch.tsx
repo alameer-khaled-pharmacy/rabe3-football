@@ -97,7 +97,7 @@ export default function WorldMatch() {
             <small style={{ color: 'rgba(255,255,255,.75)' }}>{compAr ?? m.competition_name}</small>
             <h1 style={{ margin: 0, fontSize: 20 }}>{home} × {away}</h1>
           </div>
-          <Badge kind="primary">{finished ? 'انتهت' : m.status === 'IN_PLAY' ? 'جارية' : 'لم تبدأ'}</Badge>
+          <Badge kind="primary">{finished ? 'انتهت المباراة' : m.status === 'IN_PLAY' ? 'جارية الآن' : 'لم تبدأ'}</Badge>
         </div>
         <div className="row" style={{ gap: 18, marginTop: 14, alignItems: 'center', justifyContent: 'center' }}>
           <div className="team home" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -132,7 +132,7 @@ export default function WorldMatch() {
               {m.matchday ? <tr><th style={{ textAlign: 'right' }}>الجولة</th><td>{m.matchday}</td></tr> : null}
               <tr><th style={{ textAlign: 'right' }}>التاريخ</th><td>{fmtDate(m.utc_date)}</td></tr>
               <tr><th style={{ textAlign: 'right' }}>الوقت</th><td>{fmtTime(m.utc_date)} بتوقيت القاهرة</td></tr>
-              <tr><th style={{ textAlign: 'right' }}>الحالة</th><td>{finished ? 'انتهت' : m.status === 'IN_PLAY' ? 'جارية' : 'لم تبدأ'}</td></tr>
+              <tr><th style={{ textAlign: 'right' }}>الحالة</th><td>{finished ? 'انتهت المباراة' : m.status === 'IN_PLAY' ? 'جارية الآن' : 'لم تبدأ'}</td></tr>
               <tr><td colSpan={2} className="muted" style={{ fontSize: 12, textAlign: 'right' }}>الملعب والحكم والنقل مش متاحين من المصدر المجاني.</td></tr>
             </tbody>
           </table>

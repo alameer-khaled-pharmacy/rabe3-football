@@ -138,7 +138,7 @@ label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); 
 .btn.block { width: 100%; }
 .icon-btn { background: transparent; border: 1px solid var(--border); border-radius: 10px; width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer; color: var(--text); }
 
-.badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; background: var(--surface-2); color: var(--muted); }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 800; background: var(--surface-2); color: var(--muted); }
 .badge.live { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
 .badge.ok { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); }
 .badge.warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
