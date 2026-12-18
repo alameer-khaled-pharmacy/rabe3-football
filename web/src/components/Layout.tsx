@@ -31,7 +31,6 @@ export default function Layout() {
       <header className="topbar">
         <Link to="/" className="brand">
           <img className="brand-logo" src={brandLogo} alt="Rabe3 Football" />
-          <small className="brand-tag">كل الكورة في مكان واحد</small>
         </Link>
         <nav className="desktop-nav">
           {items.map((n) => (
