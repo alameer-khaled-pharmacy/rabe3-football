@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Card, Empty, Spinner, TeamLogo } from '../components/ui';
 import { fmtDate, fmtTime, teamPrimary, teamSecondary } from '../lib/format';
@@ -50,7 +50,7 @@ export default function CompetitionDetail() {
   const results = matches.filter((m) => m.status === 'FINISHED').reverse();
 
   const row = (m: Match) => (
-    <div key={m.id} className="match-row">
+    <Link key={m.id} to={`/match/${m.id}`} className="match-row" style={{ color: 'inherit' }}>
       <div className="team home">
         <span className="team-name" style={{ alignItems: 'flex-end' }}>
           <span className="ar">{teamPrimary(m.home_team_name, ar[m.home_team_id])}</span>
@@ -72,7 +72,7 @@ export default function CompetitionDetail() {
         </span>
       </div>
       {m.matchday ? <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--muted)' }}>جولة {m.matchday}</div> : null}
-    </div>
+    </Link>
   );
 
   return (

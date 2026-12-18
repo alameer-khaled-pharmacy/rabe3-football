@@ -48,7 +48,7 @@ export default function WorldMatches() {
   }, []);
 
   const row = (m: M) => (
-    <Link key={m.id} to={`/competitions/${m.competition_id}`} className="match-row" style={{ color: 'inherit' }}>
+    <Link key={m.id} to={`/match/${m.id}`} className="match-row" style={{ color: 'inherit' }}>
       <div className="team home">
         <span className="team-name" style={{ alignItems: 'flex-end' }}>
           <span className="ar">{teamPrimary(m.home_team_name, arTeams[m.home_team_id])}</span>
