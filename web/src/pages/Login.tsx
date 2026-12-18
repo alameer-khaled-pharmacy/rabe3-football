@@ -4,6 +4,8 @@ import { useAuth } from '../context/Auth';
 import { Button, Card, Field, Input, Select, useToast } from '../components/ui';
 import { ROLE_LABELS, type Role } from '../lib/types';
 
+const SIGNUP_OPEN = false;
+
 export default function Login() {
   const { signIn, signUp } = useAuth();
   const nav = useNavigate();
@@ -53,6 +55,15 @@ export default function Login() {
           <button className={mode === 'up' ? 'active' : ''} onClick={() => { setMode('up'); setError(''); }}>حساب جديد</button>
         </div>
 
+        {mode === 'up' && !SIGNUP_OPEN ? (
+          <div>
+            <p style={{ fontWeight: 800 }}>التسجيل مقفول دلوقتي</p>
+            <p className="muted small">
+              الحسابات بتتعمل بدعوة من إدارة التطبيق. لو معاك حساب، سجّل دخولك من تبويب «دخول».
+            </p>
+            <Button className="block" onClick={() => setMode('in')}>رجوع لتسجيل الدخول</Button>
+          </div>
+        ) : (
         <form onSubmit={submit}>
           {mode === 'up' && (
             <>
@@ -85,10 +96,7 @@ export default function Login() {
           {error ? <p style={{ color: 'var(--danger)', fontWeight: 700, fontSize: 13 }}>{error}</p> : null}
           <Button className="block" disabled={busy} type="submit">{busy ? 'لحظة…' : mode === 'in' ? 'دخول' : 'إنشاء الحساب'}</Button>
         </form>
-
-        <p className="muted small" style={{ marginTop: 14 }}>
-          الحساب الأول في المنصة بياخد صلاحية مدير التطبيق. باقي الحسابات بتختار نوعها.
-        </p>
+        )}
       </Card>
     </div>
   );
