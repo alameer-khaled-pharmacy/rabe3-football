@@ -1,0 +1,33 @@
+import { HashRouter, Route, Routes } from 'react-router-dom';
+import Layout from './components/Layout';
+import Home from './pages/Home';
+import Login from './pages/Login';
+import Teams from './pages/Teams';
+import TeamDetail from './pages/TeamDetail';
+import Tournaments from './pages/Tournaments';
+import TournamentDetail from './pages/TournamentDetail';
+import Matches from './pages/Matches';
+import MatchDetail from './pages/MatchDetail';
+import Profile from './pages/Profile';
+import Admin from './pages/Admin';
+
+export default function App() {
+  return (
+    <HashRouter>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="teams" element={<Teams />} />
+          <Route path="teams/:id" element={<TeamDetail />} />
+          <Route path="tournaments" element={<Tournaments />} />
+          <Route path="tournaments/:id" element={<TournamentDetail />} />
+          <Route path="matches" element={<Matches />} />
+          <Route path="matches/:id" element={<MatchDetail />} />
+          <Route path="profile" element={<Profile />} />
+          <Route path="admin" element={<Admin />} />
+        </Route>
+      </Routes>
+    </HashRouter>
+  );
+}
