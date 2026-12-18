@@ -35,10 +35,13 @@ interface Placed {
   round: number;
 }
 
+const FINAL_Y = 1000;
+
 /**
  * Lay a 2^n bracket out on both sides of a central trophy.
- * Round 0 sits at evenly spaced slots; every later round is centred on the
- * midpoint of the two ties that feed it.
+ * Round 0 sits at evenly spaced slots, every later round is centred on the
+ * midpoint of the two ties that feed it, and a single final sits centred
+ * below the trophy.
  */
 function layout(matches: BracketMatch[]) {
   const rounds = [...new Set(matches.map((m) => m.round))].sort((a, b) => a - b);
@@ -53,6 +56,11 @@ function layout(matches: BracketMatch[]) {
   const usable = H - TOP - BOTTOM;
   const step = usable / perSide;
 
+  const lastRound = rounds[rounds.length - 1];
+  const lastList = bySlot(matches.filter((m) => m.round === lastRound));
+  const soloFinal = rounds.length > 1 && lastList.length === 1;
+  const sideRounds = soloFinal ? rounds.slice(0, -1) : rounds;
+
   const sides: Array<{ side: 'left' | 'right'; list: BracketMatch[] }> = [
     { side: 'left', list: first.slice(0, perSide) },
     { side: 'right', list: first.slice(perSide) },
@@ -60,7 +68,7 @@ function layout(matches: BracketMatch[]) {
 
   sides.forEach(({ side, list: firstList }) => {
     let prevYs: number[] = [];
-    rounds.forEach((r, roundIdx) => {
+    sideRounds.forEach((r, roundIdx) => {
       const w = COL_W[Math.min(roundIdx, COL_W.length - 1)];
       const used = COL_W.slice(0, roundIdx).reduce((a, b) => a + b + GAP, 0);
       const x = side === 'left' ? PAD_X + used : W - PAD_X - w - used;
@@ -73,6 +81,7 @@ function layout(matches: BracketMatch[]) {
         const half = Math.ceil(inRound.length / 2);
         list = side === 'left' ? inRound.slice(0, half) : inRound.slice(half);
       }
+      if (!list.length) return;
 
       const ys = list.map((_, i) =>
         roundIdx === 0
@@ -84,6 +93,11 @@ function layout(matches: BracketMatch[]) {
       prevYs = ys;
     });
   });
+
+  if (soloFinal) {
+    const w = COL_W[Math.min(rounds.length - 1, COL_W.length - 1)];
+    placed.push({ m: lastList[0], x: (W - w) / 2, y: FINAL_Y, w, side: 'left', round: rounds.length - 1 });
+  }
 
   return { placed, rounds };
 }
@@ -129,29 +143,29 @@ export default function BracketPoster({
     return map;
   }, [placed]);
 
-  // connector paths from each match to the next round
+  // elbow connectors: each feeder joins the nearest edge of the next tie
   const connectors = useMemo(() => {
     const paths: string[] = [];
     placed.forEach((p) => {
       if (p.round === 0) return;
-      const target = p;
-      const a = byKey.get(`${p.round - 1}:${(p.m.bracket_slot ?? 1) * 2 - 1}`);
-      const b = byKey.get(`${p.round - 1}:${(p.m.bracket_slot ?? 1) * 2}`);
-      if (!a || !b) return;
-      const ax = target.side === 'left' ? a.x + a.w : a.x;
-      const bx = target.side === 'left' ? b.x + b.w : b.x;
-      const tx = target.side === 'left' ? target.x : target.x + target.w;
-      const midX = target.side === 'left' ? (ax + tx) / 2 : (ax + tx) / 2;
-      const ay = a.y + BOX_H / 2;
-      const by = b.y + BOX_H / 2;
-      const ty = target.y + BOX_H / 2;
-      paths.push(`M ${ax} ${ay} H ${midX} V ${by} H ${bx}`);
-      paths.push(`M ${midX} ${ty} H ${tx}`);
-      paths.push(`M ${midX} ${ay} V ${by}`);
+      const slot = p.m.bracket_slot ?? 1;
+      const feeders = [
+        byKey.get(`${p.round - 1}:${slot * 2 - 1}`),
+        byKey.get(`${p.round - 1}:${slot * 2}`),
+      ].filter(Boolean) as Placed[];
+      if (feeders.length < 2) return;
+      const ty = p.y + BOX_H / 2;
+      feeders.forEach((f) => {
+        const fromLeft = f.x + f.w / 2 < p.x + p.w / 2;
+        const ax = fromLeft ? f.x + f.w : f.x;
+        const ay = f.y + BOX_H / 2;
+        const tx = fromLeft ? p.x : p.x + p.w;
+        const midX = (ax + tx) / 2;
+        paths.push(`M ${ax} ${ay} H ${midX} V ${ty} H ${tx}`);
+      });
     });
     return paths;
   }, [placed, byKey]);
-
 
   return (
     <div
