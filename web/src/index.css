@@ -237,3 +237,11 @@ tbody tr:hover { background: color-mix(in srgb, var(--primary) 5%, transparent);
 .bp-brand { display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px 8px 10px; border-radius: 999px; background: rgba(6,24,16,.55); border: 1px solid rgba(216,243,107,.22); white-space: nowrap; }
 .bp-brand-mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 900; font-size: 15px; color: #05130d; background: linear-gradient(145deg, #d8f36b, #8fd14f); }
 .bp-brand-text { font-weight: 900; font-size: 17px; letter-spacing: .3px; color: rgba(255,255,255,.85); white-space: nowrap; }
+.splash { position: fixed; inset: 0; z-index: 9999; background: #03110c; overflow: hidden; display: grid; place-items: center; transition: opacity .5s ease; }
+.splash-out { opacity: 0; }
+.splash-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.splash-veil { position: absolute; inset: 0; background: radial-gradient(60% 45% at 50% 45%, rgba(3,17,12,0) 0%, rgba(3,17,12,.72) 78%); }
+.splash-logo { position: relative; display: grid; justify-items: center; gap: 14px; animation: splash-in .9s cubic-bezier(.2,.7,.2,1) both; }
+.splash-mark { width: 108px; height: 108px; border-radius: 26px; display: grid; place-items: center; font-size: 44px; font-weight: 900; color: #05130d; background: linear-gradient(145deg, #e6ff8a, #8fd14f); box-shadow: 0 18px 60px rgba(216,243,107,.35); }
+.splash-word { font-size: 34px; font-weight: 900; letter-spacing: .5px; color: #f2f7f2; text-shadow: 0 6px 30px rgba(0,0,0,.6); }
+@keyframes splash-in { from { opacity: 0; transform: translateY(26px) scale(.94); } to { opacity: 1; transform: none; } }

@@ -1,3 +1,4 @@
+import Splash from './components/Splash';
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import Home from './pages/Home';
@@ -18,6 +19,7 @@ import DrawPage from './pages/DrawPage';
 export default function App() {
   return (
     <HashRouter>
+      <Splash />
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route element={<Layout />}>
