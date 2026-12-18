@@ -23,7 +23,7 @@ const PAD_X = 24;
 const TOP = 190;
 const BOTTOM = 120;
 const BOX_H = 88;
-const COL_W = [146, 124, 104];
+const COL_W = [152, 124, 104];
 const GAP = 10;
 
 interface Placed {

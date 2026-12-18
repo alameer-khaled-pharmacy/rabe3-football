@@ -221,11 +221,11 @@ tbody tr:hover { background: color-mix(in srgb, var(--primary) 5%, transparent);
   overflow: hidden;
   box-shadow: 0 6px 18px rgba(0,0,0,.35);
 }
-.bp-row { display: flex; align-items: center; gap: 8px; height: 43px; padding: 0 9px; }
+.bp-row { display: flex; align-items: center; gap: 7px; height: 43px; padding: 0 8px; }
 .bp-sep { height: 1px; background: rgba(216,243,107,.16); }
-.bp-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: contain; background: rgba(255,255,255,.1); display: grid; place-items: center; font-size: 11px; font-weight: 900; color: #d8f36b; flex: 0 0 auto; }
+.bp-avatar { width: 27px; height: 27px; border-radius: 50%; object-fit: contain; background: rgba(255,255,255,.1); display: grid; place-items: center; font-size: 11px; font-weight: 900; color: #d8f36b; flex: 0 0 auto; }
 .bp-avatar-empty { background: rgba(255,255,255,.05); color: rgba(255,255,255,.35); }
-.bp-name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bp-name { font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bp-empty .bp-name { color: rgba(255,255,255,.55); font-weight: 700; font-size: 13px; }
 .bp-winner { background: rgba(216,243,107,.1); }
 .bp-winner .bp-name { color: #e6ff8a; }
@@ -234,6 +234,6 @@ tbody tr:hover { background: color-mix(in srgb, var(--primary) 5%, transparent);
 .bp-trophy-label { margin-top: 6px; font-size: 18px; font-weight: 900; color: #d8f36b; }
 .bp-foot { position: absolute; bottom: 26px; left: 0; right: 0; text-align: center; font-size: 15px; color: rgba(255,255,255,.45); font-weight: 700; letter-spacing: 1px; }
 .bp-foot { display: flex; justify-content: center; }
-.bp-brand { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px; background: rgba(6,24,16,.55); border: 1px solid rgba(216,243,107,.22); }
+.bp-brand { display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px 8px 10px; border-radius: 999px; background: rgba(6,24,16,.55); border: 1px solid rgba(216,243,107,.22); white-space: nowrap; }
 .bp-brand-mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 900; font-size: 15px; color: #05130d; background: linear-gradient(145deg, #d8f36b, #8fd14f); }
-.bp-brand-text { font-weight: 900; font-size: 17px; letter-spacing: .3px; color: rgba(255,255,255,.85); }
+.bp-brand-text { font-weight: 900; font-size: 17px; letter-spacing: .3px; color: rgba(255,255,255,.85); white-space: nowrap; }
