@@ -6,7 +6,7 @@ import { Badge, Button, Card, Empty, Input, Spinner, TeamLogo, useToast } from '
 import { fmtDate, fmtTime } from '../lib/format';
 import { initNotifications, notificationsSupported, sendTestNotification, syncMatchReminders } from '../lib/notify';
 
-interface ExtTeam { id: string; name: string; crest: string | null }
+interface ExtTeam { id: string; name: string; name_ar?: string | null; crest: string | null }
 interface ExtMatch {
   id: string; competition_id: string; competition_name: string; utc_date: string; status: string;
   home_team_id: string; home_team_name: string; home_team_crest: string | null;
@@ -19,13 +19,13 @@ interface ExtStanding {
   goal_difference: number; points: number;
 }
 
-const LS_KEY = 'rf-favorite-team';
+const LS_KEY = 'rf-favorite-teams';
 
 export default function FanHome() {
   const { profile } = useAuth();
   const { push } = useToast();
   const [loading, setLoading] = useState(true);
-  const [fav, setFav] = useState<{ id: string; name: string } | null>(null);
+  const [favs, setFavs] = useState<{ id: string; name: string }[]>([]);
   const [picking, setPicking] = useState(false);
   const [q, setQ] = useState('');
   const [teams, setTeams] = useState<ExtTeam[]>([]);
@@ -33,39 +33,51 @@ export default function FanHome() {
   const [table, setTable] = useState<ExtStanding[]>([]);
   const [freshness, setFreshness] = useState<{ last_success_at: string | null; status: string | null } | null>(null);
 
-  // load saved choice
+  // load saved choices
   useEffect(() => {
     (async () => {
-      let local: { id: string; name: string } | null = null;
-      try { local = JSON.parse(localStorage.getItem(LS_KEY) ?? 'null'); } catch { local = null; }
+      let local: { id: string; name: string }[] = [];
+      try { local = JSON.parse(localStorage.getItem(LS_KEY) ?? '[]') ?? []; } catch { local = []; }
+      if (!Array.isArray(local)) local = [];
       if (profile) {
-        const { data } = await supabase.from('user_prefs').select('favorite_team_id,favorite_team_name').eq('user_id', profile.id).maybeSingle();
-        if (data?.favorite_team_id) local = { id: data.favorite_team_id, name: data.favorite_team_name ?? '' };
+        const { data } = await supabase.from('user_prefs').select('favorite_team_ids').eq('user_id', profile.id).maybeSingle();
+        const ids: string[] = data?.favorite_team_ids ?? [];
+        if (ids.length) {
+          const { data: rows } = await supabase.from('ext_teams').select('id,name').in('id', ids);
+          const byId = new Map((rows ?? []).map((r: { id: string; name: string }) => [r.id, r.name]));
+          local = ids.map((id) => ({ id, name: byId.get(id) ?? '' }));
+        }
       }
-      setFav(local);
-      setPicking(!local);
+      setFavs(local);
+      setPicking(local.length === 0);
       setLoading(false);
     })();
   }, [profile]);
 
-  // team search for the picker
+  // team search for the picker: Arabic or English, partial words
   useEffect(() => {
     if (!picking) return;
     const term = q.trim();
+    let cancelled = false;
     (async () => {
-      let query = supabase.from('ext_teams').select('id,name,crest').order('name').limit(40);
-      if (term.length >= 2) query = query.ilike('name', `%${term}%`);
-      const { data } = await query;
-      setTeams((data as ExtTeam[]) ?? []);
+      if (term.length >= 1) {
+        const { data } = await supabase.rpc('fn_search_teams', { p_q: term, p_limit: 40 });
+        if (!cancelled) setTeams(((data as ExtTeam[]) ?? []));
+        return;
+      }
+      const { data } = await supabase.from('ext_teams').select('id,name,name_ar,crest').order('name').limit(40);
+      if (!cancelled) setTeams((data as ExtTeam[]) ?? []);
     })();
+    return () => { cancelled = true; };
   }, [q, picking]);
 
-  // data for the followed team
+  // data for the followed teams
   useEffect(() => {
-    if (!fav) return;
+    if (!favs.length) return;
+    const ids = favs.map((f) => f.id).join(',');
     (async () => {
       const [ms, fresh] = await Promise.all([
-        supabase.from('ext_matches').select('*').or(`home_team_id.eq.${fav.id},away_team_id.eq.${fav.id}`).order('utc_date').limit(60),
+        supabase.from('ext_matches').select('*').or(`home_team_id.in.(${ids}),away_team_id.in.(${ids})`).order('utc_date').limit(120),
         supabase.from('provider_sync').select('last_success_at,status').eq('id', 'football-data:matches').maybeSingle(),
       ]);
       const rows = (ms.data as ExtMatch[]) ?? [];
@@ -75,7 +87,7 @@ export default function FanHome() {
         void initNotifications().then(() => syncMatchReminders(rows));
       }
     })();
-  }, [fav]);
+  }, [favs]);
 
   const compId = useMemo(() => {
     const finished = matches.find((m) => m.status === 'FINISHED' || m.status === 'IN_PLAY');
@@ -90,13 +102,24 @@ export default function FanHome() {
     })();
   }, [compId]);
 
-  const choose = async (t: ExtTeam) => {
-    setFav({ id: t.id, name: t.name });
-    localStorage.setItem(LS_KEY, JSON.stringify({ id: t.id, name: t.name }));
+  const isChosen = (id: string) => favs.some((f) => f.id === id);
+
+  const toggle = (t: ExtTeam) => {
+    setFavs((cur) => (cur.some((f) => f.id === t.id)
+      ? cur.filter((f) => f.id !== t.id)
+      : [...cur, { id: t.id, name: t.name }]));
+  };
+
+  const saveChoices = async () => {
+    localStorage.setItem(LS_KEY, JSON.stringify(favs));
     setPicking(false);
     if (profile) {
       const { error } = await supabase.from('user_prefs').upsert({
-        user_id: profile.id, favorite_team_id: t.id, favorite_team_name: t.name, updated_at: new Date().toISOString(),
+        user_id: profile.id,
+        favorite_team_ids: favs.map((f) => f.id),
+        favorite_team_id: favs[0]?.id ?? null,
+        favorite_team_name: favs[0]?.name ?? null,
+        updated_at: new Date().toISOString(),
       }, { onConflict: 'user_id' });
       if (error) push('اتحفظ على الجهاز، بس مش على حسابك', 'error');
     }
@@ -108,31 +131,45 @@ export default function FanHome() {
     return (
       <div>
         <div className="hero">
-          <h1>اختار فريقك</h1>
-          <p>هنتابع مبارياته ونتايجه وترتيب بطولته، وتبعته لك تنبيه قبل كل ماتش.</p>
+          <h1>اختار فرقك</h1>
+          <p>اختار 4 أو 5 فرق تتابعها، وهنجيب ماتشاتهم ونتايجهم وترتيب بطولاتهم، ونبعتلك تنبيه قبل كل ماتش.</p>
         </div>
         <Card>
-          <Input autoFocus placeholder="ابحث باسم الفريق" value={q} onChange={(e) => setQ(e.target.value)} />
+          <Input autoFocus placeholder="ابحث بالعربي أو بالإنجليزي" value={q} onChange={(e) => setQ(e.target.value)} />
+          <div className="row between mt">
+            <small className="muted">{favs.length ? `اخترت ${favs.length} فريق` : 'لسه مختارتش حاجة'}</small>
+            <Button size="sm" onClick={saveChoices} disabled={!favs.length}>تم</Button>
+          </div>
+          {favs.length ? (
+            <div className="row wrap mt">
+              {favs.map((f) => (
+                <button key={f.id} className="chip on" onClick={() => setFavs((cur) => cur.filter((x) => x.id !== f.id))}>
+                  {f.name || 'فريق'} ✕
+                </button>
+              ))}
+            </div>
+          ) : null}
         </Card>
         {teams.length ? (
           <Card>
             {teams.map((t) => (
               <button
                 key={t.id}
-                onClick={() => choose(t)}
+                onClick={() => toggle(t)}
                 className="row between"
                 style={{ width: '100%', background: 'transparent', border: 0, borderBottom: '1px solid var(--border)', padding: '10px 0', cursor: 'pointer', color: 'inherit' }}
               >
                 <span className="row" style={{ gap: 10 }}>
                   <TeamLogo name={t.name} url={t.crest} />
                   <span style={{ fontWeight: 700 }}>{t.name}</span>
+                  {(t as ExtTeam).name_ar ? <small className="muted">{(t as ExtTeam).name_ar}</small> : null}
                 </span>
-                <span className="muted">›</span>
+                <span style={{ color: isChosen(t.id) ? 'var(--primary)' : 'var(--muted)', fontWeight: 900 }}>{isChosen(t.id) ? '✓' : '+'}</span>
               </button>
             ))}
           </Card>
         ) : (
-          <Empty icon="⚽" title="مفيش فرق متاحة لسه" sub="بيانات الفرق بتوصل من مزود البيانات — لسه مفيش تحديث" />
+          <Empty icon="⚽" title="مفيش نتايج للبحث ده" sub="جرّب اسم تاني بالعربي أو بالإنجليزي" />
         )}
       </div>
     );
@@ -175,8 +212,8 @@ export default function FanHome() {
       <div className="hero">
         <div className="row between">
           <div>
-            <small style={{ color: 'rgba(255,255,255,.75)' }}>فريقك</small>
-            <h1 style={{ margin: 0 }}>{fav?.name}</h1>
+            <small style={{ color: 'rgba(255,255,255,.75)' }}>فرقك</small>
+            <h1 style={{ margin: 0, fontSize: 22 }}>{favs.map((f) => f.name).filter(Boolean).join(' · ')}</h1>
           </div>
           <Button variant="ghost" size="sm" style={{ color: '#fff', borderColor: 'rgba(255,255,255,.4)' }} onClick={() => { setPicking(true); setQ(''); }}>تغيير</Button>
         </div>
@@ -210,7 +247,7 @@ export default function FanHome() {
               <thead><tr><th>#</th><th className="team-cell">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>+/-</th><th>نقاط</th></tr></thead>
               <tbody>
                 {table.map((r) => (
-                  <tr key={`${r.competition_id}-${r.team_id}`} style={r.team_id === fav?.id ? { background: 'color-mix(in srgb, var(--primary) 10%, transparent)', fontWeight: 800 } : undefined}>
+                  <tr key={`${r.competition_id}-${r.team_id}`} style={favs.some((f) => f.id === r.team_id) ? { background: 'color-mix(in srgb, var(--primary) 10%, transparent)', fontWeight: 800 } : undefined}>
                     <td>{r.position}</td>
                     <td className="team-cell">
                       <span className="row" style={{ justifyContent: 'flex-start', gap: 8 }}>
