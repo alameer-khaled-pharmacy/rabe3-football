@@ -84,6 +84,13 @@ Deno.serve(async (req) => {
         };
       });
 
+    const ids = matchRows.map((m) => m.id);
+    const prev = new Map<string, { home: number | null; away: number | null; status: string | null }>();
+    if (ids.length) {
+      const { data: before } = await admin.from('ext_matches').select('id,home_score,away_score,status').in('id', ids);
+      (before ?? []).forEach((r: any) => prev.set(r.id, { home: r.home_score, away: r.away_score, status: r.status }));
+    }
+
     if (teamMap.size) await admin.from('ext_teams').upsert([...teamMap.values()], { onConflict: 'id' });
     if (matchRows.length) await admin.from('ext_matches').upsert(matchRows, { onConflict: 'id' });
 
@@ -105,6 +112,19 @@ Deno.serve(async (req) => {
       if (!error) queued++;
     }
     result.notification_candidates = queued;
+
+    // goal alerts: score changed since the last sync
+    let goals = 0;
+    for (const m of matchRows) {
+      const p = prev.get(m.id);
+      if (!p) continue;
+      const changed = p.home !== m.home_score || p.away !== m.away_score;
+      if (!changed) continue;
+      if (m.status === 'SCHEDULED' || m.status === 'TIMED' || m.status === 'POSTPONED' || m.status === 'CANCELLED') continue;
+      const { data } = await admin.rpc('fn_enqueue_goal', { p_match_id: m.id });
+      goals += Number(data ?? 0);
+    }
+    result.goal_alerts = goals;
 
     // 3) standings: two competitions per run, rotating, to stay inside 10 calls/min
     const { data: state } = await admin.from('provider_sync').select('message').eq('id', 'football-data:standings-cursor').maybeSingle();
