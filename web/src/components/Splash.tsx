@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import bg from '../assets/splash-bg.svg';
+import { CREST_WALL } from '../assets/crestWall';
 import sound from '../assets/splash.mp3';
 
 const SHOWN_KEY = 'rf-splash-shown';
+const DURATION = 6000;
+const FADE = 500;
 
 export default function Splash() {
   const [visible, setVisible] = useState(() => {
@@ -22,10 +24,10 @@ export default function Splash() {
       /* ignore */
     }
     const audio = new Audio(sound);
-    audio.volume = 0.5;
+    audio.volume = 0.45;
     void audio.play().catch(() => undefined);
-    const fade = window.setTimeout(() => setLeaving(true), 2600);
-    const done = window.setTimeout(() => setVisible(false), 3100);
+    const fade = window.setTimeout(() => setLeaving(true), DURATION - FADE);
+    const done = window.setTimeout(() => setVisible(false), DURATION);
     return () => {
       window.clearTimeout(fade);
       window.clearTimeout(done);
@@ -35,13 +37,29 @@ export default function Splash() {
 
   if (!visible) return null;
 
+  const skip = () => {
+    setLeaving(true);
+    window.setTimeout(() => setVisible(false), 180);
+  };
+
+  // three passes over the same URLs: the browser fetches each crest once
+  const tiles = [...CREST_WALL, ...CREST_WALL, ...CREST_WALL];
+
   return (
-    <div className={`splash ${leaving ? 'splash-out' : ''}`} aria-hidden="true">
-      <img className="splash-bg" src={bg} alt="" />
-      <div className="splash-veil" />
+    <div className={`splash ${leaving ? 'splash-out' : ''}`} onClick={skip} role="presentation">
+      <div className="splash-wall" aria-hidden="true">
+        {tiles.map((u, i) => (
+          <span className="splash-tile" key={`${u}-${i}`}>
+            <img src={u} alt="" loading="eager" decoding="async" />
+          </span>
+        ))}
+      </div>
+      <div className="splash-veil" aria-hidden="true" />
       <div className="splash-logo">
+        <span className="splash-glow" aria-hidden="true" />
         <span className="splash-mark">R3</span>
         <span className="splash-word">Rabe3 Football</span>
+        <span className="splash-tag">كل الكورة في مكان واحد</span>
       </div>
     </div>
   );
