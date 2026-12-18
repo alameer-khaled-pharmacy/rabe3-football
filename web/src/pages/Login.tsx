@@ -1,3 +1,4 @@
+import brandLogo from '../assets/logo.svg';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/Auth';
@@ -43,7 +44,7 @@ export default function Login() {
     <div className="center-page">
       <Card className="auth-card">
         <div className="row" style={{ marginBottom: 14 }}>
-          <span className="brand-mark" style={{ width: 44, height: 44, fontSize: 20 }}>R3</span>
+          <img src={brandLogo} alt="Rabe3 Football" style={{ height: 52, width: 'auto' }} />
           <div>
             <h1 style={{ margin: 0 }}>Rabe3 Football</h1>
             <small>إدارة الفرق والبطولات والمباريات</small>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CREST_WALL } from '../assets/crestWall';
 import sound from '../assets/splash.mp3';
+import logo from '../assets/logo.svg';
 
 const SHOWN_KEY = 'rf-splash-shown';
 const DURATION = 6000;
@@ -57,8 +58,7 @@ export default function Splash() {
       <div className="splash-veil" aria-hidden="true" />
       <div className="splash-logo">
         <span className="splash-glow" aria-hidden="true" />
-        <span className="splash-mark">R3</span>
-        <span className="splash-word">Rabe3 Football</span>
+        <img className="splash-logo-img" src={logo} alt="Rabe3 Football" />
         <span className="splash-tag">كل الكورة في مكان واحد</span>
       </div>
     </div>

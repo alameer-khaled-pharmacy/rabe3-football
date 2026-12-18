@@ -18,21 +18,27 @@
   --radius-sm: 10px;
 }
 [data-theme='dark'] {
-  --bg: #0a1210;
-  --surface: #101d18;
-  --surface-2: #16261f;
-  --text: #e9f3ee;
-  --muted: #9db2a7;
-  --border: #22362c;
-  --primary: #14b877;
-  --primary-2: #17d389;
+  --bg: #000000;
+  --surface: #0b0b0d;
+  --surface-2: #151519;
+  --text: #f5f7f6;
+  --muted: #9b9ba3;
+  --border: #232328;
+  --primary: #17c07d;
+  --primary-2: #1fdd90;
   --primary-ink: #04120c;
   --accent: #c8ef5a;
   --danger: #ff6b5e;
   --warn: #f0b429;
   --success: #35d07f;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
 }
+[data-theme='dark'] .hero { background: radial-gradient(130% 130% at 0% 0%, rgba(23,192,125,.18), rgba(0,0,0,0) 62%), #0b0b0d; border: 1px solid var(--border); color: var(--text); }
+[data-theme='dark'] .hero h1 { color: var(--text); }
+[data-theme='dark'] .hero p { color: var(--muted); }
+[data-theme='dark'] .topbar { background: rgba(0,0,0,.86); }
+[data-theme='dark'] .tabbar { background: rgba(0,0,0,.92); }
+[data-theme='dark'] .card, [data-theme='dark'] .panel { box-shadow: none; }
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
 body {
@@ -251,7 +257,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--primary) 5%, transparent);
 .splash-glow { position: absolute; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(216,243,107,.32) 0%, rgba(216,243,107,0) 70%); }
 .splash-mark { width: 104px; height: 104px; border-radius: 26px; display: grid; place-items: center; font-size: 42px; font-weight: 900; color: #05130d; background: linear-gradient(145deg, #e6ff8a, #8fd14f); box-shadow: 0 20px 60px rgba(0,0,0,.55); position: relative; }
 .splash-word { font-size: 30px; font-weight: 900; letter-spacing: .4px; color: #fff; position: relative; text-shadow: 0 8px 26px rgba(0,0,0,.8); }
-.splash-tag { font-size: 15px; font-weight: 700; color: rgba(255,255,255,.8); position: relative; }
+.splash-logo-img { width: min(70vw, 340px); height: auto; position: relative; filter: drop-shadow(0 16px 44px rgba(0,0,0,.72)); }
+.splash-tag { font-size: 16px; font-weight: 800; color: rgba(255,255,255,.84); position: relative; text-shadow: 0 6px 18px rgba(0,0,0,.7); }
 @keyframes wall-open {
   0% { opacity: 0; transform: scale(.28); }
   45% { opacity: .85; }
