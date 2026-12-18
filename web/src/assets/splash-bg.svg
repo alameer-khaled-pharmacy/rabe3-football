@@ -1431,7 +1431,7 @@
 <ellipse cx="540" cy="1060" rx="620" ry="150" fill="url(#glow)"/>
 <g opacity=".5" stroke="#e8ffd0" stroke-width="7" fill="none"><path d="M300 800 L300 700 L780 700 L780 800"/><path d="M300 800 L780 800"/></g>
 
-<g fill="#020b07" opacity=".96">
+<g fill="#020b07" opacity=".96" transform="translate(540 760) scale(0.74) translate(-540 -820)">
 <circle cx="540" cy="700" r="52"/>
 <path d="M512 742 q28 -14 56 0 l16 118 q-44 16 -88 0 z"/>
 <path d="M508 760 q-52 -26 -74 -86 q-8 -20 12 -26 q18 -6 26 12 q20 46 52 66 z"/>
