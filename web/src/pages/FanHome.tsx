@@ -66,13 +66,17 @@ export default function FanHome() {
         if (!cancelled) setTeams(((data as ExtTeam[]) ?? []));
         return;
       }
-      const [page, pin] = await Promise.all([
-        supabase.from('ext_teams').select('id,name,name_ar,crest').order('name').limit(60),
-        supabase.from('ext_teams').select('id,name,name_ar,crest').in('name', ['Al Ahly', 'Zamalek']),
+      const [page, egy] = await Promise.all([
+        supabase.from('ext_teams').select('id,name,name_ar,crest').limit(400),
+        supabase.from('ext_standings').select('team_id').eq('competition_id', 'EGY1'),
       ]);
-      const pinned = ((pin.data as ExtTeam[]) ?? []).slice().sort((a, b) => (a.name === 'Al Ahly' ? -1 : b.name === 'Al Ahly' ? 1 : 0));
-      const seen = new Set(pinned.map((t) => t.id));
-      const list = [...pinned, ...((page.data as ExtTeam[]) ?? []).filter((t) => !seen.has(t.id))];
+      const egyIds = new Set(((egy.data ?? []) as { team_id: string }[]).map((r) => r.team_id));
+      const all = ((page.data as ExtTeam[]) ?? []).slice();
+      const arName = (t: ExtTeam) => t.name_ar ?? t.name;
+      const pinRank = (t: ExtTeam) => (t.name === 'Al Ahly' ? 0 : t.name === 'Zamalek' ? 1 : 2);
+      const rank = (t: ExtTeam) => (pinRank(t) < 2 ? 0 : egyIds.has(t.id) ? 1 : 2);
+      all.sort((a, b) => rank(a) - rank(b) || pinRank(a) - pinRank(b) || arName(a).localeCompare(arName(b), 'ar'));
+      const list = all;
       if (!cancelled) setTeams(list);
     })();
     return () => { cancelled = true; };
