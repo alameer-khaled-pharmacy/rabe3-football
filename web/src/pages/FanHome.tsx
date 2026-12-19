@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/Auth';
 import { Badge, Button, Card, Empty, Input, ScoreLine, Spinner, TeamLogo, useToast } from '../components/ui';
@@ -28,7 +28,9 @@ export default function FanHome() {
   const [loading, setLoading] = useState(true);
   const [favs, setFavs] = useState<{ id: string; name: string }[]>([]);
   const [picking, setPicking] = useState(false);
-  const [q, setQ] = useState('');
+  const initialQ = new URLSearchParams(window.location.search).get('q')
+    ?? new URLSearchParams(useLocation().search).get('q') ?? '';
+  const [q, setQ] = useState(initialQ);
   const [teams, setTeams] = useState<ExtTeam[]>([]);
   const [matches, setMatches] = useState<ExtMatch[]>([]);
   const [table, setTable] = useState<ExtStanding[]>([]);
