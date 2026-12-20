@@ -35,12 +35,15 @@ let cache: NameMaps | null = null;
 let inflight: Promise<NameMaps> | null = null;
 
 async function load(): Promise<NameMaps> {
-  const [t, c] = await Promise.all([
-    supabase.from('ext_teams').select('id,name_ar').not('name_ar', 'is', null).limit(5000),
-    supabase.from('ext_competitions').select('id,name,name_ar,emblem,region,area_name,kind').limit(2000),
-  ]);
   const teams: Record<string, string> = {};
-  for (const r of (t.data ?? []) as { id: string; name_ar: string }[]) teams[r.id] = r.name_ar;
+  // PostgREST caps a response at the project row limit (1000), so page through it.
+  for (let from = 0; ; from += 1000) {
+    const page = await supabase.from('ext_teams').select('id,name_ar').not('name_ar', 'is', null).range(from, from + 999);
+    const rows = (page.data ?? []) as { id: string; name_ar: string }[];
+    for (const r of rows) teams[r.id] = r.name_ar;
+    if (rows.length < 1000) break;
+  }
+  const c = await supabase.from('ext_competitions').select('id,name,name_ar,emblem,region,area_name,kind').limit(2000);
   const comps: Record<string, string> = {};
   const compMeta: Record<string, CompMeta> = {};
   for (const r of (c.data ?? []) as {

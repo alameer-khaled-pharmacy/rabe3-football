@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { Card, Empty, ScoreLine, Spinner, TeamLogo } from '../components/ui';
 import { fmtDate, fmtTime, teamPrimary } from '../lib/format';
 import { FD_ATTRIBUTION } from '../lib/about';
-import { areaName } from '../lib/names';
+import { areaName, useNameMaps } from '../lib/names';
 
 interface Match {
   id: string; utc_date: string; status: string; matchday: number | null;
@@ -25,21 +25,17 @@ export default function CompetitionDetail() {
   const [matches, setMatches] = useState<Match[]>([]);
   const [table, setTable] = useState<Standing[]>([]);
   const [loading, setLoading] = useState(true);
-  const [ar, setAr] = useState<Record<string, string>>({});
+  const { teams: ar } = useNameMaps();
   const [tab, setTab] = useState<'table' | 'fixtures' | 'results' | 'rounds'>('table');
 
   useEffect(() => {
     if (!id) return;
     (async () => {
-      const [c, m, s, t] = await Promise.all([
+      const [c, m, s] = await Promise.all([
         supabase.from('ext_competitions').select('name,name_ar,emblem,area_name,kind').eq('id', id).maybeSingle(),
         supabase.from('ext_matches').select('*').eq('competition_id', id).eq('season_start', 2026).order('utc_date').limit(120),
         supabase.from('ext_standings').select('*').eq('competition_id', id).eq('season_start', 2026).order('position').limit(40),
-        supabase.from('ext_teams').select('id,name_ar').not('name_ar', 'is', null).limit(5000),
       ]);
-      const map: Record<string, string> = {};
-      for (const row of (t.data ?? []) as { id: string; name_ar: string }[]) map[row.id] = row.name_ar;
-      setAr(map);
       setComp((c.data as Comp) ?? null);
       setMatches((m.data as Match[]) ?? []);
       const rows = (s.data as Standing[]) ?? [];

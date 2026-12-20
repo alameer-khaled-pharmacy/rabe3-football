@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Card, Empty, ScoreLine, Spinner, TeamLogo } from '../components/ui';
 import { fmtDate, fmtTime, teamPrimary } from '../lib/format';
+import { useNameMaps } from '../lib/names';
 
 interface Team { id: string; name: string; name_ar: string | null; crest: string | null }
 interface M {
@@ -19,7 +20,7 @@ export default function WorldTeam() {
   const [matches, setMatches] = useState<M[]>([]);
   const [standing, setStanding] = useState<St | null>(null);
   const [comp, setComp] = useState<{ name_ar: string | null; name: string } | null>(null);
-  const [ar, setAr] = useState<Record<string, string>>({});
+  const { teams: ar } = useNameMaps();
   const [tab, setTab] = useState<'all' | 'prev' | 'next'>('all');
   const [loading, setLoading] = useState(true);
   const [season, setSeason] = useState('2026-2027');
@@ -35,10 +36,6 @@ export default function WorldTeam() {
         supabase.from('ext_standings').select('competition_id,position,played,points,goal_difference').eq('team_id', id).order('position').limit(1),
       ]);
       setTeam((t.data as Team) ?? null);
-      const { data: arRows } = await supabase.from('ext_teams').select('id,name_ar').not('name_ar', 'is', null).limit(5000);
-      const map: Record<string, string> = {};
-      for (const r of (arRows ?? []) as { id: string; name_ar: string }[]) map[r.id] = r.name_ar;
-      setAr(map);
       const initial = (m.data as M[]) ?? [];
       if (initial.length) {
         setMatches(initial);

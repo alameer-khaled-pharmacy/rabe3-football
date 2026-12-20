@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/Auth';
 import { Badge, Button, Card, Empty, ScoreLine, Spinner, TeamLogo, useToast } from '../components/ui';
 import { fmtDate, fmtTime, teamPrimary } from '../lib/format';
+import { useNameMaps } from '../lib/names';
 
 interface M {
   id: string; competition_id: string; competition_name: string; utc_date: string; status: string;
@@ -25,7 +26,7 @@ export default function WorldMatch() {
   const { profile } = useAuth();
   const { push } = useToast();
   const [m, setM] = useState<M | null>(null);
-  const [ar, setAr] = useState<Record<string, string>>({});
+  const { teams: ar } = useNameMaps();
   const [compAr, setCompAr] = useState<string | null>(null);
   const [tab, setTab] = useState<(typeof TABS)[number]['key']>('details');
   const [comments, setComments] = useState<Comment[]>([]);
@@ -53,13 +54,7 @@ export default function WorldMatch() {
       const match = (data as M) ?? null;
       setM(match);
       if (match) {
-        const [t, c] = await Promise.all([
-          supabase.from('ext_teams').select('id,name_ar').not('name_ar', 'is', null).limit(5000),
-          supabase.from('ext_competitions').select('name_ar').eq('id', match.competition_id).maybeSingle(),
-        ]);
-        const map: Record<string, string> = {};
-        for (const row of (t.data ?? []) as { id: string; name_ar: string }[]) map[row.id] = row.name_ar;
-        setAr(map);
+        const { data: c } = await supabase.from('ext_competitions').select('name_ar').eq('id', match.competition_id).maybeSingle();
         const [st, prev] = await Promise.all([
           supabase.from('ext_standings').select('team_id,position').eq('competition_id', match.competition_id),
           supabase.from('ext_matches').select('*').eq('competition_id', match.competition_id).eq('status', 'FINISHED').or(`and(home_team_id.eq.${match.home_team_id},away_team_id.eq.${match.away_team_id}),and(home_team_id.eq.${match.away_team_id},away_team_id.eq.${match.home_team_id})`).order('utc_date', { ascending: false }).limit(5),
@@ -68,7 +63,7 @@ export default function WorldMatch() {
         for (const r of (st.data ?? []) as { team_id: string; position: number }[]) posMap.set(r.team_id, r.position);
         setPositions({ home: posMap.get(match.home_team_id) ?? null, away: posMap.get(match.away_team_id) ?? null });
         setH2h(((prev.data as M[]) ?? []).filter((x) => x.id !== match.id));
-        setCompAr((c.data as { name_ar: string | null } | null)?.name_ar ?? null);
+        setCompAr((c as { name_ar: string | null } | null)?.name_ar ?? null);
       }
       setLoading(false);
       void loadComments();
