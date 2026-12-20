@@ -17,7 +17,8 @@ Deno.serve(async (req) => {
   const teamId = String(body.teamId ?? '');
   const season = String(body.season ?? '');
   if (!/^\d+$/.test(teamId) || !/^\d{4}-\d{4}$/.test(season)) return json({ error: 'bad request' }, 400);
-  const leagueId = String(body.leagueId ?? '');
+  const ALIAS: Record<string, string> = { EGY1: '4829' };
+  const leagueId = ALIAS[String(body.leagueId ?? '')] ?? String(body.leagueId ?? '');
   const ids = /^\d+$/.test(leagueId) && leagueId !== teamId ? [leagueId, teamId] : [teamId];
 
   try {
