@@ -109,19 +109,19 @@ export default function TodayMatches() {
             {list.map((m) => {
               const done = m.home_score !== null && m.away_score !== null;
               return (
-                <Link key={m.id} to={`/match/${m.id}`} className="ym-row" style={{ color: 'inherit' }}>
-                  <span className="ym-team home">
+                <div key={m.id} className="ym-row">
+                  <Link to={`/team/${m.home_team_id}`} className="ym-team home" style={{ color: 'inherit' }}>
                     <span className="ym-name">{teamPrimary(m.home_team_name, arTeams[m.home_team_id])}</span>
                     <TeamLogo name={m.home_team_name} url={m.home_team_crest} />
-                  </span>
-                  <span className={`ym-score ${done ? '' : 'pending'}`}>
+                  </Link>
+                  <Link to={`/match/${m.id}`} className={`ym-score ${done ? '' : 'pending'}`} style={{ color: 'inherit' }}>
                     {done ? `${m.home_score} - ${m.away_score}` : fmtTime(m.utc_date)}
-                  </span>
-                  <span className="ym-team away">
+                  </Link>
+                  <Link to={`/team/${m.away_team_id}`} className="ym-team away" style={{ color: 'inherit' }}>
                     <TeamLogo name={m.away_team_name} url={m.away_team_crest} />
                     <span className="ym-name">{teamPrimary(m.away_team_name, arTeams[m.away_team_id])}</span>
-                  </span>
-                </Link>
+                  </Link>
+                </div>
               );
             })}
           </div>
