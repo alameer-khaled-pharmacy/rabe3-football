@@ -71,6 +71,12 @@ export default function CompetitionsList({ kind }: { kind: 'league' | 'cup' }) {
 
       {error ? <Card><Empty icon="⚠️" title="مش قادر أحمّل القائمة" sub={error} /></Card> : null}
 
+      {region === 'قاري' ? (
+        <p className="muted" style={{ fontSize: 12, marginBottom: 10 }}>
+          المسابقات القارية المتاحة من المصدر هي اللي تحت. كأس الأمم الأفريقية وكأس آسيا ودوري أبطال آسيا وكأس الخليج وكأس العرب ودوري الأمم وبطولة الأندية العالمية وبطولات السيدات والشباب وكرة الصالات مش متاحة من المصدر المجاني، فمش معروضة هنا بدل ما تظهر فاضية.
+        </p>
+      ) : null}
+
       {inRegion.length ? (
         <Card>
           {inRegion.map((c) => {
