@@ -24,7 +24,7 @@ export default function CompetitionDetail() {
   const [table, setTable] = useState<Standing[]>([]);
   const [loading, setLoading] = useState(true);
   const [ar, setAr] = useState<Record<string, string>>({});
-  const [tab, setTab] = useState<'table' | 'fixtures' | 'results'>('table');
+  const [tab, setTab] = useState<'table' | 'fixtures' | 'results' | 'rounds'>('table');
 
   useEffect(() => {
     if (!id) return;
@@ -103,6 +103,7 @@ export default function CompetitionDetail() {
 
       <div className="tabs" style={{ marginBottom: 12 }}>
         {showTable ? <button className={tab === 'table' ? 'active' : ''} onClick={() => setTab('table')}>الجدول</button> : null}
+        {comp?.kind === 'cup' ? <button className={tab === 'rounds' ? 'active' : ''} onClick={() => setTab('rounds')}>الأدوار</button> : null}
         <button className={tab === 'fixtures' ? 'active' : ''} onClick={() => setTab('fixtures')}>المباريات</button>
         <button className={tab === 'results' ? 'active' : ''} onClick={() => setTab('results')}>النتايج</button>
       </div>
@@ -112,6 +113,25 @@ export default function CompetitionDetail() {
           <div className="card-head"><h2>المباريات الجاية</h2></div>
           {upcoming.length ? upcoming.slice(0, 20).map(row) : <Empty icon="📅" title="مفيش مباريات جاية في البيانات" />}
         </Card>
+      ) : null}
+
+      {tab === 'rounds' && comp?.kind === 'cup' ? (
+        (() => {
+          const byRound = new Map<number, Match[]>();
+          for (const m of matches) {
+            const r = m.matchday ?? 0;
+            const list = byRound.get(r) ?? [];
+            list.push(m);
+            byRound.set(r, list);
+          }
+          const rounds = [...byRound.entries()].sort((a, b) => a[0] - b[0]);
+          return rounds.length ? rounds.map(([r, list]) => (
+            <Card key={r}>
+              <div className="card-head"><h2>{r ? `دور ${r}` : 'بدون دور'}</h2><small className="muted">{list.length} مباراة</small></div>
+              {list.map(row)}
+            </Card>
+          )) : <Card><Empty icon="🏆" title="مفيش أدوار في البيانات" sub="المصدر بيرجع المباريات من غير تقسيم أدوار" /></Card>;
+        })()
       ) : null}
 
       {tab === 'results' ? (

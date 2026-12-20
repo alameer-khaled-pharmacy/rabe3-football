@@ -9,7 +9,7 @@ interface Comp {
 }
 interface Count { competition_id: string; matches: number; upcoming: number; next_match: string | null }
 
-const REGIONS = ['عربي', 'أفريقي', 'أوروبي', 'قاري'] as const;
+const REGIONS = ['عربي', 'أفريقي', 'أوروبي', 'قاري', 'سيدات', 'شباب'] as const;
 
 export default function CompetitionsList({ kind }: { kind: 'league' | 'cup' }) {
   const [comps, setComps] = useState<Comp[]>([]);
