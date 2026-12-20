@@ -5,7 +5,7 @@ import { Card, Empty, Spinner, TeamLogo } from '../components/ui';
 
 interface Comp {
   id: string; name: string; name_ar: string | null; area_name: string | null;
-  emblem: string | null; region: string | null; kind: string; source_has_fixtures: boolean | null;
+  emblem: string | null; region: string | null; kind: string; source_has_fixtures: boolean | null; last_sync_result: string | null;
 }
 interface Count { competition_id: string; matches: number; upcoming: number; next_match: string | null }
 
@@ -21,7 +21,7 @@ export default function CompetitionsList({ kind }: { kind: 'league' | 'cup' }) {
   useEffect(() => {
     (async () => {
       const [c, n] = await Promise.all([
-        supabase.from('ext_competitions').select('id,name,name_ar,area_name,emblem,region,kind,source_has_fixtures').eq('kind', kind),
+        supabase.from('ext_competitions').select('id,name,name_ar,area_name,emblem,region,kind,source_has_fixtures,last_sync_result').eq('kind', kind),
         supabase.from('v_competition_counts').select('competition_id,matches,upcoming,next_match'),
       ]);
       if (c.error) setError(c.error.message);
@@ -89,7 +89,7 @@ export default function CompetitionsList({ kind }: { kind: 'league' | 'cup' }) {
                   <TeamLogo name={c.name_ar ?? c.name} url={c.emblem} />
                   <span>
                     <span className="team-name"><span className="ar" style={{ fontWeight: 800 }}>{c.name_ar ?? c.name}</span></span>
-                    <small className="muted">{hasData ? `${n.upcoming ? `${n.upcoming} جاية · ` : ''}${n.matches} مباراة${!n.upcoming && n.matches ? ' · مش مقامة دلوقتي' : ''}` : (c.source_has_fixtures ? 'لسه ما اتزامنش' : 'مش متاح من المصدر')}</small>
+                    <small className="muted">{hasData ? `${n.upcoming ? `${n.upcoming} جاية · ` : ''}${n.matches} مباراة${!n.upcoming && n.matches ? ' · مش مقامة دلوقتي' : ''}` : (c.last_sync_result === 'ok_empty' ? 'مش متاح من المصدر' : 'لسه ما اتزامنش')}</small>
                   </span>
                 </span>
                 <span className="muted">{hasData ? '›' : ''}</span>

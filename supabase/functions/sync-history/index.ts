@@ -73,6 +73,12 @@ Deno.serve(async (req) => {
       await admin.from('history_queue').update({
         done: ok, attempts: job.attempts + 1, updated_at: new Date().toISOString(),
       }).eq('id', job.id);
+      if (ok) {
+        await admin.from('ext_competitions').update({
+          last_sync_at: new Date().toISOString(),
+          last_sync_result: count > 0 ? 'ok_data' : 'ok_empty',
+        }).eq('id', CANON[job.competition_id] ?? job.competition_id);
+      }
       done[`${job.competition_id}:${job.season}:r${job.round}`] = count;
       matches += count;
       await new Promise((w) => setTimeout(w, 6800));

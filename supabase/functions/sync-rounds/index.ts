@@ -80,9 +80,11 @@ Deno.serve(async (req) => {
           last_run_at: new Date().toISOString(), last_success_at: ok ? new Date().toISOString() : null,
           status: ok ? 'ok' : 'error', message: String(pick.cursor + 1), items: count, calls: calls.length,
         }, { onConflict: 'id' });
-        if (count > 0) {
-          await admin.from('ext_competitions').update({ source_has_fixtures: true }).eq('id', String(pick.c.id));
-        }
+        await admin.from('ext_competitions').update({
+          source_has_fixtures: count > 0 ? true : undefined,
+          last_sync_at: new Date().toISOString(),
+          last_sync_result: ok ? (count > 0 ? 'ok_data' : 'ok_empty') : undefined,
+        }).eq('id', String(pick.c.id));
         done[String(pick.c.id)] = { round: r, matches: count };
         await new Promise((w) => setTimeout(w, 6800));
       }
