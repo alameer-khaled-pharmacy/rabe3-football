@@ -111,7 +111,7 @@ export default function FanHome() {
   useEffect(() => {
     if (!compId) { setTable([]); return; }
     (async () => {
-      const { data } = await supabase.from('ext_standings').select('*').eq('competition_id', compId).order('position').limit(30);
+      const { data } = await supabase.from('ext_standings').select('*').eq('competition_id', compId).eq('season_start', 2026).order('position').limit(30);
       setTable((data as ExtStanding[]) ?? []);
     })();
   }, [compId]);

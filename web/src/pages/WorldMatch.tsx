@@ -56,7 +56,7 @@ export default function WorldMatch() {
       if (match) {
         const { data: c } = await supabase.from('ext_competitions').select('name_ar').eq('id', match.competition_id).maybeSingle();
         const [st, prev] = await Promise.all([
-          supabase.from('ext_standings').select('team_id,position').eq('competition_id', match.competition_id),
+          supabase.from('ext_standings').select('team_id,position').eq('competition_id', match.competition_id).eq('season_start', 2026),
           supabase.from('ext_matches').select('*').eq('competition_id', match.competition_id).eq('status', 'FINISHED').or(`and(home_team_id.eq.${match.home_team_id},away_team_id.eq.${match.away_team_id}),and(home_team_id.eq.${match.away_team_id},away_team_id.eq.${match.home_team_id})`).order('utc_date', { ascending: false }).limit(5),
         ]);
         const posMap = new Map<string, number>();

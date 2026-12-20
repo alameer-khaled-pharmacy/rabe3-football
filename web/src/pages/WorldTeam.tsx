@@ -33,7 +33,7 @@ export default function WorldTeam() {
       const [t, m, s] = await Promise.all([
         supabase.from('ext_teams').select('id,name,name_ar,crest').eq('id', id).maybeSingle(),
         supabase.from('ext_matches').select('*').or(`home_team_id.eq.${id},away_team_id.eq.${id}`).eq('season_start', 2026).order('utc_date').limit(80),
-        supabase.from('ext_standings').select('competition_id,position,played,points,goal_difference').eq('team_id', id).order('position').limit(1),
+        supabase.from('ext_standings').select('competition_id,position,played,points,goal_difference').eq('team_id', id).eq('season_start', 2026).order('position').limit(1),
       ]);
       setTeam((t.data as Team) ?? null);
       const initial = (m.data as M[]) ?? [];

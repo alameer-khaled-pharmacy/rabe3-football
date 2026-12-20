@@ -12,6 +12,102 @@ const AR_NAMES: Record<string, string> = {
   'achraf hakimi': 'أشرف حكيمي', 'hakim ziyech': 'حكيم زياش', 'yassine bounou': 'ياسين بونو',
   'riyad mahrez': 'رياض محرز', 'sadio mane': 'ساديو ماني', 'vinicius junior': 'فينيسيوس جونيور',
   'neymar': 'نيمار', 'kevin de bruyne': 'كيفن دي بروين', 'harry kane': 'هاري كين',
+
+  'mohamed el shenawy': 'محمد الشناوي',
+  'mohamed elshenawy': 'محمد الشناوي',
+  'ahmed el shenawy': 'أحمد الشناوي',
+  'marwan attia': 'مروان عطية',
+  'emam ashour': 'إمام عاشور',
+  'mohamed hany': 'محمد هاني',
+  'ramy rabia': 'رامي ربيعة',
+  'yasser ibrahim': 'ياسر إبراهيم',
+  'hussein el shahat': 'حسين الشحات',
+  'mahmoud kahraba': 'محمود كهربا',
+  'mohamed sherif': 'محمد شريف',
+  'ahmed sayed zizo': 'أحمد سيد زيزو',
+  'zizo': 'زيزو',
+  'nabil emad dunga': 'نبيل عماد دونغا',
+  'shikabala': 'شيكابالا',
+  'abdallah el said': 'عبد الله السعيد',
+  'fiston mayele': 'فيستون ماييلي',
+  'percy tau': 'بيرسي تاو',
+  'karim hafez': 'كريم حافظ',
+  'mohamed abdelmonem': 'محمد عبد المنعم',
+  'hamdi fathi': 'حمدي فتحي',
+  'ahmed abdel kader': 'أحمد عبد القادر',
+  'omar kamal': 'عمر كمال',
+  'mostafa shalaby': 'مصطفى شلبي',
+  'mohamed awad': 'محمد عواد',
+  'mohamed sobhi': 'محمد صبحي',
+  'alaa abdelaziz': 'علاء عبد العزيز',
+  'mohamed elneny': 'محمد النني',
+  'salem al dawsari': 'سالم الدوسري',
+  'mohammed kanno': 'محمد كنو',
+  'firas al brikan': 'فراس البريكان',
+  'saleh al shehri': 'صالح الشهري',
+  'abdullah al hamdan': 'عبد الله الحمدان',
+  'ali al bulaihi': 'علي البليهي',
+  'sultan al ghannam': 'سلطان الغنام',
+  'nawaf al aqidi': 'نواف العقيدي',
+  'abdulelah al malki': 'عبد الإله المالكي',
+  'sergej milinkovic savic': 'سيرجي ميلينكوفيتش سافيتش',
+  'ruben neves': 'روبن نيفيز',
+  'kalidou koulibaly': 'كاليدو كوليبالي',
+  'edouard mendy': 'إدوارد ميندي',
+  'roberto firmino': 'روبرتو فيرمينو',
+  'n golo kante': 'نجولو كانتي',
+  'ngolo kante': 'نجولو كانتي',
+  'karim benzema': 'كريم بنزيما',
+  'malcom': 'مالكوم',
+  'riyad mahrez': 'رياض محرز',
+  'sadio mane': 'ساديو ماني',
+  'cristiano ronaldo': 'كريستيانو رونالدو',
+  'lionel messi': 'ليونيل ميسي',
+  'kylian mbappe': 'كيليان مبابي',
+  'erling haaland': 'إيرلينغ هالاند',
+  'kevin de bruyne': 'كيفن دي بروين',
+  'harry kane': 'هاري كين',
+  'jude bellingham': 'جود بيلينغهام',
+  'vinicius junior': 'فينيسيوس جونيور',
+  'rodri': 'رودري',
+  'lamine yamal': 'لامين يامال',
+  'pedri': 'بيدري',
+  'gavi': 'غافي',
+  'robert lewandowski': 'روبرت ليفاندوفسكي',
+  'bukayo saka': 'بوكايو ساكا',
+  'declan rice': 'ديكلان رايس',
+  'cole palmer': 'كول بالمر',
+  'phil foden': 'فيل فودين',
+  'bernardo silva': 'برناردو سيلفا',
+  'bruno fernandes': 'برونو فيرنانديز',
+  'marcus rashford': 'ماركوس راشفورد',
+  'victor osimhen': 'فيكتور أوسيمين',
+  'khvicha kvaratskhelia': 'خفيتشا كفاراتسخيليا',
+  'lautaro martinez': 'لاوتارو مارتينيز',
+  'nicolo barella': 'نيكولو باريلا',
+  'florian wirtz': 'فلوريان فيرتز',
+  'jamal musiala': 'جمال موسيالا',
+  'alphonso davies': 'ألفونسو ديفيز',
+  'achraf hakimi': 'أشرف حكيمي',
+  'hakim ziyech': 'حكيم زياش',
+  'yassine bounou': 'ياسين بونو',
+  'sofyan amrabat': 'سفيان أمرابط',
+  'youssef en nesyri': 'يوسف النصيري',
+  'azzedine ounahi': 'عز الدين أوناحي',
+  'ismael bennacer': 'إسماعيل بن ناصر',
+  'akram afif': 'أكرم عفيف',
+  'almoez ali': 'المعز علي',
+  'musa al taamari': 'موسى التعمري',
+  'yazan al naimat': 'يزن النعيمات',
+  'trezeguet': 'تريزيجيه',
+  'omar marmoush': 'عمر مرموش',
+  'mostafa mohamed': 'مصطفى محمد',
+  'ramadan sobhi': 'رمضان صبحي',
+  'ahmed hegazi': 'أحمد حجازي',
+  'mohamed abou gabal': 'محمد أبو جبل',
+  'neymar': 'نيمار',
+  'modric': 'مودريتش',
+  'luka modric': 'لوكا مودريتش',
 };
 const AR_QUERY: Record<string, string> = {
   'صلاح': 'Salah', 'ميسي': 'Messi', 'رونالدو': 'Ronaldo', 'مبابي': 'Mbappe', 'هالاند': 'Haaland',
@@ -56,12 +152,20 @@ function normAr(s: string) {
 }
 const stripAl = (s: string) => s.split(' ').map((w) => w.replace(/^ال/, '')).join(' ');
 const AR_INDEX: Record<string, string> = {};
+const COMMON_AR_WORDS = new Set(['محمد','احمد','علي','عبد','ابو','محمود','مصطفى','يوسف','عمر','كريم','حسن','حسين','سالم','ياسين','رياض','حكيم','اشرف','سفيان','اسماعيل','جمال','فلوريان','لوكا','روبرت','هاري','كيفن','جود','كول','فيل','برونو','ماركوس','فيكتور','لاوتارو','نيكولو','الفونسو','ادوارد','كاليدو','روبن','سيرجي','مالكوم','نجولو','ساديو','روبرتو','فيستون','بيرسي','مروان','امام','رامي','ياسر','نبيل','شيكابالا','اكرم','المعز','موسى','يزن','عز','سيد','احمد','خالد','عبدالله','عبدالاله','صالح','سلطان','نواف','علي','محمد','فيليب','دافيد','لوران','بيرناردو','انطوان']);
 function indexAr(ar: string, latin: string) {
   const k = normAr(ar);
   if (!k) return;
   if (!AR_INDEX[k]) AR_INDEX[k] = latin;
   const k2 = stripAl(k);
   if (k2 && !AR_INDEX[k2]) AR_INDEX[k2] = latin;
+  // family name on its own, so «بنزيمة» finds «كريم بنزيمة»
+  for (const w of k.split(' ')) {
+    if (w.length < 4 || COMMON_AR_WORDS.has(w)) continue;
+    if (!AR_INDEX[w]) AR_INDEX[w] = latin;
+    const bare = w.replace(/^ال/, '');
+    if (bare.length >= 4 && !AR_INDEX[bare]) AR_INDEX[bare] = latin;
+  }
 }
 for (const [en, ar] of Object.entries(AR_NAMES)) indexAr(ar, en);
 for (const [ar, en] of Object.entries(AR_QUERY)) indexAr(ar, en);
@@ -78,6 +182,11 @@ function resolveArabic(nq: string): string | null {
   return null;
 }
 const COLUMNS = 'id,name,name_ar,photo,team,nationality,nationality_ar,position,position_ar';
+
+const latinKey = (v: string) => v.toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+const AR_BY_LATIN: Record<string, string> = {};
+for (const [en, ar] of Object.entries(AR_NAMES)) AR_BY_LATIN[latinKey(en)] = ar;
+const arNameFor = (latin: string) => AR_BY_LATIN[latinKey(latin)] ?? null;
 
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
@@ -121,7 +230,7 @@ Deno.serve(async (req) => {
     const rows = list.map((p) => ({
       id: String(p.idPlayer),
       name: p.strPlayer ?? '',
-      name_ar: AR_NAMES[(p.strPlayer ?? '').toLowerCase()] ?? null,
+      name_ar: arNameFor(p.strPlayer ?? ''),
       photo: p.strCutout ?? p.strThumb ?? null,
       team: p.strTeam ?? null,
       nationality: p.strNationality ?? null,
