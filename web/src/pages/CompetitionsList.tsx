@@ -35,7 +35,7 @@ export default function CompetitionsList({ kind }: { kind: 'league' | 'cup' }) {
   }, [kind]);
 
   const inRegion = useMemo(() => {
-    const list = comps.filter((c) => (c.region ?? 'عربي') === region && /^\d+$/.test(c.id));
+    const list = comps.filter((c) => (c.region ?? 'عربي') === region);
     list.sort((a, b) => {
       const ca = counts[a.id]?.matches ?? 0;
       const cb = counts[b.id]?.matches ?? 0;
