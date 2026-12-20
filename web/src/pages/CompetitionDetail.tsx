@@ -41,7 +41,8 @@ export default function CompetitionDetail() {
       setMatches((m.data as Match[]) ?? []);
       const rows = (s.data as Standing[]) ?? [];
       setTable(rows);
-      if (!rows.length) setTab('fixtures');
+      const finished = ((m.data as Match[]) ?? []).filter((x) => x.status === 'FINISHED').length;
+      if (!rows.length || finished < 10) setTab('fixtures');
       setLoading(false);
     })();
   }, [id]);
@@ -49,6 +50,12 @@ export default function CompetitionDetail() {
   if (loading) return <Spinner />;
 
   const now = Date.now();
+  const finishedCount = matches.filter((m) => m.status === 'FINISHED').length;
+  const showTable = table.length > 0 && finishedCount >= 10;
+  const lastRefresh = matches.reduce<string | null>((acc, m) => {
+    const f = (m as unknown as { fetched_at?: string }).fetched_at ?? null;
+    return f && (!acc || f > acc) ? f : acc;
+  }, null);
   const upcoming = matches.filter((m) => m.status !== 'FINISHED' && new Date(m.utc_date).getTime() >= now - 3 * 3600 * 1000);
   const results = matches.filter((m) => m.status === 'FINISHED').reverse();
 
@@ -83,13 +90,16 @@ export default function CompetitionDetail() {
           {comp?.emblem ? <TeamLogo name={comp.name} url={comp.emblem} /> : null}
           <div>
             <h1 style={{ margin: 0 }}>{comp?.name_ar ?? comp?.name ?? 'البطولة'}</h1>
-            <small style={{ color: 'rgba(255,255,255,.75)' }}>{comp?.area_name ?? ''}</small>
+            <small style={{ color: 'rgba(255,255,255,.75)' }}>
+              {comp?.area_name ?? ''}
+              {lastRefresh ? ` · آخر تحديث ${new Date(lastRefresh).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })}` : ''}
+            </small>
           </div>
         </div>
       </div>
 
       <div className="tabs" style={{ marginBottom: 12 }}>
-        {table.length ? <button className={tab === 'table' ? 'active' : ''} onClick={() => setTab('table')}>الجدول</button> : null}
+        {showTable ? <button className={tab === 'table' ? 'active' : ''} onClick={() => setTab('table')}>الجدول</button> : null}
         <button className={tab === 'fixtures' ? 'active' : ''} onClick={() => setTab('fixtures')}>المباريات</button>
         <button className={tab === 'results' ? 'active' : ''} onClick={() => setTab('results')}>النتايج</button>
       </div>
@@ -110,7 +120,7 @@ export default function CompetitionDetail() {
 
       {tab === 'table' ? (
         <Card>
-          <div className="card-head"><h2>الترتيب</h2></div>
+          <div className="card-head"><h2>الترتيب</h2><small className="muted">محسوب من النتائج</small></div>
           {table.length ? (
             <div className="table-wrap">
               <table className="st-table">

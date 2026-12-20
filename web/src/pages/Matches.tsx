@@ -7,7 +7,7 @@ import type { MatchRow, MatchStatus } from '../lib/types';
 const FILTERS: { key: MatchStatus | 'all'; label: string }[] = [
   { key: 'all', label: 'الكل' },
   { key: 'scheduled', label: 'قادمة' },
-  { key: 'live', label: 'مباشر' },
+  { key: 'live', label: 'جارية' },
   { key: 'finished', label: 'بانتظار الاعتماد' },
   { key: 'approved', label: 'معتمدة' },
 ];

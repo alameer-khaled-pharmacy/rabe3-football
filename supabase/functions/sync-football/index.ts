@@ -346,7 +346,7 @@ Deno.serve(async (req) => {
     // 4c) Rotation over the wider competition list (free key: ~1 request / 9s).
     //     Each run advances one competition by two rounds, oldest-first.
     try {
-      const PRIORITY = ['4668','4678','4663','4520','4828','4753','4823','4826','5250','5055','5056','5245','4802','4827','4745','4328','4335','4332','4331','4334','4480','5071','4482'];
+      const PRIORITY = ['4668','4520','4657','4753','5987','4828','4678','4663','5991','5056','5055','4823','5250','4826','5243','5256','5245','5247','4802','4827','4974','4754','5241','4328','4482','4335','4332','4331','4334','4344','4337','4339','4338','4330','4336','4629','4422','4480','4481','5071','5649'];
       const { data: compRows } = await admin.from('ext_competitions').select('id,name,name_ar,kind').in('id', PRIORITY);
       const comps = (compRows ?? []) as any[];
       const { data: states } = await admin.from('provider_sync').select('id,last_run_at,message').like('id', 'thesportsdb:comp:%');
@@ -356,8 +356,8 @@ Deno.serve(async (req) => {
         const st = stateMap.get(String(c.id));
         return { c, last: st?.last_run_at ? new Date(st.last_run_at).getTime() : 0, cursor: Number(st?.message ?? '1') || 1 };
       }).sort((a, b) => a.last - b.last);
-      const pick = order[0];
-      if (pick && Date.now() - pick.last > 10 * 60 * 1000) {
+      const picks = order.filter((p) => Date.now() - p.last > 10 * 60 * 1000).slice(0, 2);
+      for (const pick of picks) {
         const totalRounds = pick.c.kind === 'cup' ? 5 : 17;
         const rounds = [pick.cursor, pick.cursor + 1].map((r) => ((r - 1) % totalRounds) + 1);
         let count = 0;
@@ -397,7 +397,7 @@ Deno.serve(async (req) => {
           last_run_at: new Date().toISOString(), last_success_at: new Date().toISOString(),
           status: 'ok', message: String(pick.cursor + 2), items: count, calls: calls.length,
         }, { onConflict: 'id' });
-        result.rotation = { competition: pick.c.id, rounds, matches: count };
+        result.rotation = { ...(result.rotation as Record<string, unknown> ?? {}), [pick.c.id]: { rounds, matches: count } };
       }
     } catch (err) {
       result.rotation_error = String(err).slice(0, 200);

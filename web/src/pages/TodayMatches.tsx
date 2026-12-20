@@ -32,12 +32,13 @@ export default function TodayMatches() {
   const [comps, setComps] = useState<Record<string, { ar: string; emblem: string | null }>>({});
   const [compIds, setCompIds] = useState<Set<string> | null>(null);
   const [nextUp, setNextUp] = useState<M[]>([]);
+  const [refreshed, setRefreshed] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
       const [t, c] = await Promise.all([
         supabase.from('ext_teams').select('id,name_ar').not('name_ar', 'is', null),
-        supabase.from('ext_competitions').select('id,name,name_ar,emblem,visible').eq('visible', true),
+        supabase.from('ext_competitions').select('id,name,name_ar,emblem'),
       ]);
       const tm: Record<string, string> = {};
       for (const r of (t.data ?? []) as { id: string; name_ar: string }[]) tm[r.id] = r.name_ar;
@@ -48,6 +49,8 @@ export default function TodayMatches() {
       }
       setComps(cm);
       setCompIds(new Set(Object.keys(cm)));
+      const { data: last } = await supabase.from('ext_matches').select('fetched_at').order('fetched_at', { ascending: false }).limit(1);
+      setRefreshed(((last ?? []) as { fetched_at: string }[])[0]?.fetched_at ?? null);
       setLoading(false);
     })();
   }, []);
@@ -57,7 +60,7 @@ export default function TodayMatches() {
       if (!compIds) return;
       const from = dayStart(offset).toISOString();
       const to = dayStart(offset + 1).toISOString();
-      const { data } = await supabase.from('ext_matches').select('*').in('competition_id', [...compIds]).gte('utc_date', from).lt('utc_date', to).order('utc_date');
+      const { data } = await supabase.from('ext_matches').select('*').gte('utc_date', from).lt('utc_date', to).order('utc_date');
       setRows((data as M[]) ?? []);
     })();
   }, [offset, compIds]);
@@ -66,7 +69,7 @@ export default function TodayMatches() {
     (async () => {
       if (!compIds) return;
       const from = new Date().toISOString();
-      const { data } = await supabase.from('ext_matches').select('*').in('competition_id', [...compIds]).gte('utc_date', from).neq('status', 'FINISHED').order('utc_date').limit(6);
+      const { data } = await supabase.from('ext_matches').select('*').gte('utc_date', from).neq('status', 'FINISHED').order('utc_date').limit(6);
       setNextUp((data as M[]) ?? []);
     })();
   }, [compIds]);
@@ -83,6 +86,10 @@ export default function TodayMatches() {
 
   return (
     <div>
+      <div className="hero" style={{ marginBottom: 10 }}>
+        <h1>المباريات</h1>
+        <p>{refreshed ? `آخر تحديث للبيانات: ${new Date(refreshed).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })}` : 'لسه مفيش تحديث'}</p>
+      </div>
       <div className="tabs" style={{ marginBottom: 12 }}>
         {DAYS.map((d) => (
           <button key={d.key} className={offset === d.key ? 'active' : ''} onClick={() => setOffset(d.key)}>{d.label}</button>

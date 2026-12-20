@@ -5,7 +5,7 @@ import type { MatchRow } from '../lib/types';
 
 const STATUS: Record<string, { label: string; kind: '' | 'live' | 'ok' | 'warn' | 'primary' }> = {
   scheduled: { label: 'لم تبدأ', kind: '' },
-  live: { label: 'مباشر', kind: 'live' },
+  live: { label: 'جارية', kind: 'live' },
   finished: { label: 'بانتظار الاعتماد', kind: 'warn' },
   approved: { label: 'معتمدة', kind: 'ok' },
   postponed: { label: 'مؤجلة', kind: 'warn' },
