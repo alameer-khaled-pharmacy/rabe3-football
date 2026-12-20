@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Empty, Spinner, TeamLogo } from '../components/ui';
 import { fmtTime, teamPrimary } from '../lib/format';
+import { useNameMaps } from '../lib/names';
 
 interface M {
   id: string; competition_id: string; utc_date: string; status: string; matchday: number | null;
@@ -10,8 +11,6 @@ interface M {
   away_team_id: string; away_team_name: string; away_team_crest: string | null;
   home_score: number | null; away_score: number | null;
 }
-interface CompMeta { ar: string; emblem: string | null; region: string | null; area: string | null; kind: string }
-
 const LS_FAVS = 'rf-favorite-teams';
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const dayDate = (offset: number) => {
@@ -31,8 +30,7 @@ export default function TodayMatches() {
   const [date, setDate] = useState(isoDay(dayDate(0)));
   const [rows, setRows] = useState<M[]>([]);
   const [loading, setLoading] = useState(true);
-  const [arTeams, setArTeams] = useState<Record<string, string>>({});
-  const [comps, setComps] = useState<Record<string, CompMeta>>({});
+  const { teams: arTeams, compMeta: comps } = useNameMaps();
   const [ready, setReady] = useState(false);
   const [nextUp, setNextUp] = useState<M[]>([]);
   const [refreshed, setRefreshed] = useState<string | null>(null);
@@ -45,18 +43,6 @@ export default function TodayMatches() {
       setFavs(JSON.parse(localStorage.getItem(LS_FAVS) ?? '[]') ?? []);
     } catch { setFavs([]); }
     (async () => {
-      const [t, c] = await Promise.all([
-        supabase.from('ext_teams').select('id,name_ar').not('name_ar', 'is', null),
-        supabase.from('ext_competitions').select('id,name,name_ar,emblem,region,area_name,kind'),
-      ]);
-      const tm: Record<string, string> = {};
-      for (const r of (t.data ?? []) as { id: string; name_ar: string }[]) tm[r.id] = r.name_ar;
-      setArTeams(tm);
-      const cm: Record<string, CompMeta> = {};
-      for (const r of (c.data ?? []) as { id: string; name: string; name_ar: string | null; emblem: string | null; region: string | null; area_name: string | null; kind: string }[]) {
-        cm[r.id] = { ar: r.name_ar ?? r.name, emblem: r.emblem, region: r.region, area: r.area_name, kind: r.kind };
-      }
-      setComps(cm);
       const { data: last } = await supabase.from('ext_matches').select('fetched_at').order('fetched_at', { ascending: false }).limit(1);
       setRefreshed(((last ?? []) as { fetched_at: string }[])[0]?.fetched_at ?? null);
       setReady(true);

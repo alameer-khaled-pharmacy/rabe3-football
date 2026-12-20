@@ -41,6 +41,44 @@ const AR_COUNTRY: Record<string, string> = {
   'united states': 'أمريكا', 'mexico': 'المكسيك', 'japan': 'اليابان', 'south korea': 'كوريا الجنوبية',
   'australia': 'أستراليا', 'iran': 'إيران', 'uzbekistan': 'أوزبكستان', 'colombia': 'كولومبيا', 'uruguay': 'أوروغواي',
 };
+
+const AR_DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+function normAr(s: string) {
+  return s
+    .replace(AR_DIACRITICS, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+const stripAl = (s: string) => s.split(' ').map((w) => w.replace(/^ال/, '')).join(' ');
+const AR_INDEX: Record<string, string> = {};
+function indexAr(ar: string, latin: string) {
+  const k = normAr(ar);
+  if (!k) return;
+  if (!AR_INDEX[k]) AR_INDEX[k] = latin;
+  const k2 = stripAl(k);
+  if (k2 && !AR_INDEX[k2]) AR_INDEX[k2] = latin;
+}
+for (const [en, ar] of Object.entries(AR_NAMES)) indexAr(ar, en);
+for (const [ar, en] of Object.entries(AR_QUERY)) indexAr(ar, en);
+
+/** Arabic input -> the Latin name the provider knows. Full name first, then any single word. */
+function resolveArabic(nq: string): string | null {
+  const direct = AR_INDEX[nq] ?? AR_INDEX[stripAl(nq)];
+  if (direct) return direct;
+  const words = nq.split(' ').filter((w) => w.length >= 2).sort((a, b) => b.length - a.length);
+  for (const w of words) {
+    const hit = AR_INDEX[w] ?? AR_INDEX[w.replace(/^ال/, '')];
+    if (hit) return hit;
+  }
+  return null;
+}
+const COLUMNS = 'id,name,name_ar,photo,team,nationality,nationality_ar,position,position_ar';
+
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
 Deno.serve(async (req) => {
@@ -53,13 +91,24 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { /* ignore */ }
   let q = String(body.q ?? '').trim();
   if (q.length < 2) return json({ players: [] });
+  let arabic = false;
   if (/[\u0600-\u06FF]/.test(q)) {
-    const mapped = AR_QUERY[q];
-    if (!mapped) return json({ players: [], note: 'بحث اللاعبين بالأسماء العربية متاح لأشهر اللاعبين بس دلوقتي، جرّب الاسم بالإنجليزي.' });
-    q = mapped;
+    arabic = true;
+    const nq = normAr(q);
+    const mapped = resolveArabic(nq);
+    if (mapped) {
+      q = mapped;
+    } else {
+      const { data: arHit } = await admin
+        .from('ext_players')
+        .select(COLUMNS)
+        .ilike('name_ar', `%${nq}%`)
+        .limit(8);
+      if (arHit && arHit.length) return json({ players: arHit, cached: true });
+      return json({ players: [], note: 'مش لاقي اللاعب ده بالاسم العربي. جرّب تكتب اسمه بالإنجليزي، أو اسم عيلته بس بالعربي.' });
+    }
   }
-
-  const { data: cached } = await admin.from('ext_players').select('id,name,name_ar,photo,team,nationality,nationality_ar,position,position_ar').ilike('name', `%${q}%`).limit(8);
+  const { data: cached } = await admin.from('ext_players').select(COLUMNS).ilike('name', `%${q}%`).limit(8);
   if (cached && cached.length) return json({ players: cached, cached: true });
 
   try {
@@ -83,7 +132,7 @@ Deno.serve(async (req) => {
       updated_at: new Date().toISOString(),
     }));
     if (rows.length) await admin.from('ext_players').upsert(rows, { onConflict: 'id' });
-    return json({ players: rows, cached: false });
+    return json({ players: rows, cached: false, arabic_query: arabic ? q : undefined });
   } catch {
     return json({ players: [], note: 'مقدرتش أوصل للمصدر' });
   }

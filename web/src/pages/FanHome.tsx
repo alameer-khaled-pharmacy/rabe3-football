@@ -3,7 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/Auth';
 import { Badge, Button, Card, Empty, Input, ScoreLine, Spinner, TeamLogo, useToast } from '../components/ui';
-import { fmtDate, fmtTime } from '../lib/format';
+import { fmtDate, fmtTime, teamPrimary } from '../lib/format';
+import { useNameMaps, compName } from '../lib/names';
 import WorldMatches from '../components/WorldMatches';
 import { initNotifications, notificationsSupported, sendTestNotification, syncMatchReminders, syncResultNotifications } from '../lib/notify';
 
@@ -115,26 +116,9 @@ export default function FanHome() {
     })();
   }, [compId]);
 
-  const [compName, setCompName] = useState<string | null>(null);
-  const [arMap, setArMap] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    (async () => {
-      const { data } = await supabase.from('ext_teams').select('id,name_ar').not('name_ar', 'is', null);
-      const map: Record<string, string> = {};
-      for (const r of (data ?? []) as { id: string; name_ar: string }[]) map[r.id] = r.name_ar;
-      setArMap(map);
-    })();
-  }, []);
-
-  useEffect(() => {
-    if (!compId) { setCompName(null); return; }
-    (async () => {
-      const { data } = await supabase.from('ext_competitions').select('name,name_ar').eq('id', compId).maybeSingle();
-      const row = data as { name?: string; name_ar?: string | null } | null;
-      setCompName(row?.name_ar ?? row?.name ?? null);
-    })();
-  }, [compId]);
+  const maps = useNameMaps();
+  const arMap = maps.teams;
+  const compLabel = compId ? compName(maps, compId) : null;
 
   const isChosen = (id: string) => favs.some((f) => f.id === id);
 
@@ -226,7 +210,7 @@ export default function FanHome() {
   const matchRow = (m: ExtMatch) => (
     <div key={m.id} className="match-row">
       <div className="team home">
-        <span style={{ textAlign: 'right' }}>{arMap[m.home_team_id] ?? m.home_team_name}</span>
+        <span style={{ textAlign: 'right' }}>{teamPrimary(m.home_team_name, arMap[m.home_team_id])}</span>
         <TeamLogo name={m.home_team_name} url={m.home_team_crest} />
       </div>
       <div style={{ textAlign: 'center' }}>
@@ -237,9 +221,9 @@ export default function FanHome() {
       </div>
       <div className="team away">
         <TeamLogo name={m.away_team_name} url={m.away_team_crest} />
-        <span>{arMap[m.away_team_id] ?? m.away_team_name}</span>
+        <span>{teamPrimary(m.away_team_name, arMap[m.away_team_id])}</span>
       </div>
-      <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--muted)' }}>{m.competition_name}{m.matchday ? ` · جولة ${m.matchday}` : ''}</div>
+      <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--muted)' }}>{compName(maps, m.competition_id, m.competition_name)}{m.matchday ? ` · جولة ${m.matchday}` : ''}</div>
     </div>
   );
 
@@ -277,7 +261,7 @@ export default function FanHome() {
       <Card>
         <div className="card-head">
           <h2>ترتيب البطولة</h2>
-          {compName ? <Badge>{compName}</Badge> : null}
+          {compLabel ? <Badge>{compLabel}</Badge> : null}
         </div>
         {table.length ? (
           <div className="table-wrap">
@@ -290,7 +274,7 @@ export default function FanHome() {
                     <td className="team-cell">
                       <span className="row" style={{ justifyContent: 'flex-start', gap: 8 }}>
                         <TeamLogo name={r.team_name} url={r.team_crest} />
-                        <span>{arMap[r.team_id] ?? r.team_name}</span>
+                        <span>{teamPrimary(r.team_name, arMap[r.team_id])}</span>
                       </span>
                     </td>
                     <td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td>

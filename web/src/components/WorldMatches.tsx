@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Card, Empty, TeamLogo } from './ui';
 import { dayKey, fmtTime, teamPrimary } from '../lib/format';
+import { useNameMaps } from '../lib/names';
 
 interface M {
   id: string; competition_id: string; competition_name: string; utc_date: string; status: string;
@@ -16,23 +17,12 @@ const sameDay = (a: Date, b: Date) => dayKey(a) === dayKey(b);
 export default function WorldMatches() {
   const [today, setToday] = useState<M[]>([]);
   const [next, setNext] = useState<M[]>([]);
-  const [arTeams, setArTeams] = useState<Record<string, string>>({});
-  const [arComps, setArComps] = useState<Record<string, string>>({});
+  const { teams: arTeams, comps: arComps } = useNameMaps();
 
   useEffect(() => {
     (async () => {
       const from = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
       const to = new Date(Date.now() + 8 * 24 * 3600 * 1000).toISOString();
-      const [teamsRes, compsRes] = await Promise.all([
-        supabase.from('ext_teams').select('id,name_ar').not('name_ar', 'is', null),
-        supabase.from('ext_competitions').select('id,name_ar').eq('visible', true).not('name_ar', 'is', null),
-      ]);
-      const tmap: Record<string, string> = {};
-      for (const t of (teamsRes.data ?? []) as { id: string; name_ar: string }[]) tmap[t.id] = t.name_ar;
-      setArTeams(tmap);
-      const cmap: Record<string, string> = {};
-      for (const c of (compsRes.data ?? []) as { id: string; name_ar: string }[]) cmap[c.id] = c.name_ar;
-      setArComps(cmap);
       const { data } = await supabase
         .from('ext_matches')
         .select('*')
@@ -55,7 +45,7 @@ export default function WorldMatches() {
       </span>
       <span className={`ym-score ${m.home_score === null ? 'pending' : ''}`}>
         <span style={{ display: 'block' }}>{m.home_score === null ? fmtTime(m.utc_date) : `${m.home_score} - ${m.away_score}`}</span>
-        <small style={{ display: 'block', fontSize: 9, fontWeight: 700, color: 'var(--muted)' }}>{arComps[m.competition_id] ?? ''}</small>
+        <small style={{ display: 'block', fontSize: 9, fontWeight: 700, color: 'var(--muted)' }}>{arComps[m.competition_id] ?? m.competition_name ?? ''}</small>
       </span>
       <span className="ym-team away">
         <TeamLogo name={m.away_team_name} url={m.away_team_crest} />

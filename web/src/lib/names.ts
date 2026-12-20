@@ -1,0 +1,63 @@
+import { useEffect, useState } from 'react';
+import { supabase } from './supabase';
+
+export interface CompMeta {
+  ar: string;
+  emblem: string | null;
+  region: string | null;
+  area: string | null;
+  kind: string;
+}
+
+export interface NameMaps {
+  teams: Record<string, string>;
+  comps: Record<string, string>;
+  compMeta: Record<string, CompMeta>;
+  ready: boolean;
+}
+
+const EMPTY: NameMaps = { teams: {}, comps: {}, compMeta: {}, ready: false };
+
+let cache: NameMaps | null = null;
+let inflight: Promise<NameMaps> | null = null;
+
+async function load(): Promise<NameMaps> {
+  const [t, c] = await Promise.all([
+    supabase.from('ext_teams').select('id,name_ar').not('name_ar', 'is', null).limit(5000),
+    supabase.from('ext_competitions').select('id,name,name_ar,emblem,region,area_name,kind').limit(2000),
+  ]);
+  const teams: Record<string, string> = {};
+  for (const r of (t.data ?? []) as { id: string; name_ar: string }[]) teams[r.id] = r.name_ar;
+  const comps: Record<string, string> = {};
+  const compMeta: Record<string, CompMeta> = {};
+  for (const r of (c.data ?? []) as {
+    id: string; name: string; name_ar: string | null; emblem: string | null;
+    region: string | null; area_name: string | null; kind: string;
+  }[]) {
+    const ar = r.name_ar ?? r.name;
+    comps[r.id] = ar;
+    compMeta[r.id] = { ar, emblem: r.emblem, region: r.region, area: r.area_name, kind: r.kind };
+  }
+  return { teams, comps, compMeta, ready: true };
+}
+
+/** One shared source of Arabic names for every screen. */
+export function useNameMaps(): NameMaps {
+  const [maps, setMaps] = useState<NameMaps>(cache ?? EMPTY);
+  useEffect(() => {
+    if (cache) { setMaps(cache); return; }
+    let alive = true;
+    if (!inflight) inflight = load().then((m) => { cache = m; return m; });
+    inflight.then((m) => { if (alive) setMaps(m); }).catch(() => { if (alive) setMaps(EMPTY); });
+    return () => { alive = false; };
+  }, []);
+  return maps;
+}
+
+export function teamName(maps: NameMaps, id: string, fallback: string) {
+  return maps.teams[id] ?? fallback;
+}
+
+export function compName(maps: NameMaps, id: string, fallback?: string | null) {
+  return maps.comps[id] ?? (fallback && fallback.trim() ? fallback : id);
+}
