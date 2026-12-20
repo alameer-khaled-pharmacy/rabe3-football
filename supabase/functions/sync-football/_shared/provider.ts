@@ -88,6 +88,12 @@ export class FootballDataOrg implements MatchProvider {
     return (data.matches ?? []).map(mapMatch);
   }
 
+  async getCompetitionMatches(competitionId: string): Promise<ProviderMatch[]> {
+    // Full current season for one competition (the date-window call only sees ~1 week).
+    const data = await this.get<{ matches: any[] }>(`/competitions/${competitionId}/matches`);
+    return (data.matches ?? []).map(mapMatch);
+  }
+
   async getStandings(competitionId: string) {
     const data = await this.get<any>(`/competitions/${competitionId}/standings`);
     const rows: ProviderStandingRow[] = [];

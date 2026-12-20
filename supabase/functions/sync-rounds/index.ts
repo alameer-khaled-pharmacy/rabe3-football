@@ -24,9 +24,9 @@ Deno.serve(async (req) => {
     //     (Egypt -> Saudi -> big five -> rest of the Arab leagues -> African ->
     //     remaining European and cups). Oldest visit first, 429 backs off.
     try {
-      const ORDER = ['4829','5185','4668','5649','4520','4657','4753','5987','4828','4678','4663','5991','5056','5055','4823','5213','5250','4826','5243','5256','5245','5247','5252','5255','4802','4827','4974','4754','5241','4955','5229','5211','4745','5259','5975','4344','4337','4339','4338','4330','4336','4629','4422','4482','4570','4483','4506','4484','4960','5703','4481','5071','4720','5057','5961','5190','4621','4675','4354','4340','4358','4347','4691','4630','4693','4631','4713','5193','5972','5627'];
+      const ORDER = ['4829','5185','4668','5649','4520','4657','4753','5987','4828','4678','4663','5991','5056','5055','4823','5213','5250','4826','5243','5256','5245','5247','5252','5255','4802','4827','4974','4754','5241','4955','5229','5211','4745','5259','5975','4344','4337','4339','4338','4330','4336','4629','4422','4482','4570','4483','4506','4484','4960','5189','5192','5198','5703','4481','5071','4720','5057','5961','5190','4621','4675','4354','4340','4358','4347','4691','4630','4693','4631','4713','5193','5972','5627'];
       const rank = new Map(ORDER.map((id, i) => [id, i]));
-      const { data: compRows } = await admin.from('ext_competitions').select('id,name,kind').in('id', ORDER);
+      const { data: compRows } = await admin.from('ext_competitions').select('id,name,kind,season_format').in('id', ORDER);
       const comps = (compRows ?? []) as any[];
       const { data: states } = await admin.from('provider_sync').select('id,last_run_at,message').like('id', 'thesportsdb:comp:%');
       const stateMap = new Map<string, any>();
@@ -41,16 +41,32 @@ Deno.serve(async (req) => {
         if (Date.now() - started > 80000) break;
         const totalRounds = pick.c.kind === 'cup' ? 6 : 17;
         const r = ((pick.cursor - 1) % totalRounds) + 1;
+        const splitSeason = '2026-2027';
+        const calendarSeason = '2026';
+        let season = pick.c.season_format === 'calendar' ? calendarSeason : splitSeason;
         let count = 0;
         let ok = false;
+        let flipped = false;
+        let usedSource = 'rounds';
+        const pull = async (url: string) => {
+          const res = await fetch(url);
+          if (res.status === 429) throw new Error('rate limited');
+          const text = await res.text();
+          if (!text.startsWith('{')) throw new Error(`provider said: ${text.slice(0, 40)}`);
+          return (JSON.parse(text)?.events ?? []) as any[];
+        };
         for (let attempt = 0; attempt < 2 && !ok; attempt++) {
           try {
-            const res = await fetch(`https://www.thesportsdb.com/api/v1/json/123/eventsround.php?id=${pick.c.id}&r=${r}&s=2026-2027`);
-            if (res.status === 429) { await new Promise((w) => setTimeout(w, 12000)); continue; }
-            const text = await res.text();
-            if (!text.startsWith('{')) throw new Error(`provider said: ${text.slice(0, 40)}`);
-            const data = JSON.parse(text);
-            const events: any[] = data?.events ?? [];
+            let events = await pull(`https://www.thesportsdb.com/api/v1/json/123/eventsround.php?id=${pick.c.id}&r=${r}&s=${season}`);
+            if (!events.length) {
+              const other = season === calendarSeason ? splitSeason : calendarSeason;
+              const alt = await pull(`https://www.thesportsdb.com/api/v1/json/123/eventsround.php?id=${pick.c.id}&r=${r}&s=${other}`);
+              if (alt.length) { events = alt; season = other; flipped = true; }
+            }
+            if (!events.length && pick.c.kind === 'cup') {
+              const seasonEvents = await pull(`https://www.thesportsdb.com/api/v1/json/123/eventsseason.php?id=${pick.c.id}&s=${season}`);
+              if (seasonEvents.length) { events = seasonEvents; usedSource = 'season'; }
+            }
             const teamRows = new Map<string, Record<string, unknown>>();
             const rows = events.filter((e) => e?.idEvent && e?.idHomeTeam && e?.idAwayTeam).map((e) => {
               const played = e.intHomeScore !== null && e.intHomeScore !== '' && e.intAwayScore !== null && e.intAwayScore !== '';
@@ -73,7 +89,13 @@ Deno.serve(async (req) => {
             ok = true;
           } catch (err) {
             result[`rot_${pick.c.id}_r${r}_error`] = String(err).slice(0, 110);
+            await new Promise((w) => setTimeout(w, 9000));
           }
+        }
+        if (flipped) {
+          await admin.from('ext_competitions')
+            .update({ season_format: season === calendarSeason ? 'calendar' : 'split' })
+            .eq('id', String(pick.c.id));
         }
         await admin.from('provider_sync').upsert({
           id: `thesportsdb:comp:${pick.c.id}`, provider: 'thesportsdb', resource: 'competition',
@@ -85,7 +107,7 @@ Deno.serve(async (req) => {
           last_sync_at: new Date().toISOString(),
           last_sync_result: ok ? (count > 0 ? 'ok_data' : 'ok_empty') : undefined,
         }).eq('id', String(pick.c.id));
-        done[String(pick.c.id)] = { round: r, matches: count };
+        done[String(pick.c.id)] = { round: r, season, source: usedSource, matches: count };
         await new Promise((w) => setTimeout(w, 6800));
       }
       result.rotation = done;
