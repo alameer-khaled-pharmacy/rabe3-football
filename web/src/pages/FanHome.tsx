@@ -249,7 +249,7 @@ export default function FanHome() {
         <div className="row between">
           <div>
             <small style={{ color: 'rgba(255,255,255,.75)' }}>فرقك</small>
-            <h1 style={{ margin: 0, fontSize: 22 }}>{favs.map((f) => f.name).filter(Boolean).join(' · ')}</h1>
+            <h1 style={{ margin: 0, fontSize: 22 }}>{favs.map((f) => arMap[f.id] ?? f.name).filter(Boolean).join(' · ')}</h1>
           </div>
           <Button variant="ghost" size="sm" style={{ color: '#fff', borderColor: 'rgba(255,255,255,.4)' }} onClick={() => { setPicking(true); setQ(''); }}>تغيير</Button>
         </div>

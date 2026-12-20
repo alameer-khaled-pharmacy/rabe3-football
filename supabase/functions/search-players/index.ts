@@ -13,6 +13,13 @@ const AR_NAMES: Record<string, string> = {
   'riyad mahrez': 'رياض محرز', 'sadio mane': 'ساديو ماني', 'vinicius junior': 'فينيسيوس جونيور',
   'neymar': 'نيمار', 'kevin de bruyne': 'كيفن دي بروين', 'harry kane': 'هاري كين',
 };
+const AR_QUERY: Record<string, string> = {
+  'صلاح': 'Salah', 'ميسي': 'Messi', 'رونالدو': 'Ronaldo', 'مبابي': 'Mbappe', 'هالاند': 'Haaland',
+  'مرموش': 'Marmoush', 'تريزيجيه': 'Trezeguet', 'النني': 'Elneny', 'حكيمي': 'Hakimi', 'زياش': 'Ziyech',
+  'بونو': 'Bounou', 'محرز': 'Mahrez', 'ماني': 'Mane', 'نيمار': 'Neymar', 'بنزيما': 'Benzema',
+  'دي بروين': 'De Bruyne', 'كين': 'Kane', 'ليفاندوفسكي': 'Lewandowski', 'مودريتش': 'Modric',
+  'مصطفى محمد': 'Mostafa Mohamed', 'رمضان صبحي': 'Ramadan Sobhi', 'حجازي': 'Hegazi', 'أبو جبل': 'Abou Gabal',
+};
 const AR_POS: Record<string, string> = {
   'goalkeeper': 'حارس مرمى', 'defender': 'مدافع', 'centre-back': 'قلب دفاع', 'center-back': 'قلب دفاع',
   'full-back': 'ظهير', 'midfielder': 'لاعب وسط', 'defensive midfielder': 'وسط مدافع',
@@ -44,10 +51,15 @@ Deno.serve(async (req) => {
 
   let body: { q?: string } = {};
   try { body = await req.json(); } catch { /* ignore */ }
-  const q = String(body.q ?? '').trim();
+  let q = String(body.q ?? '').trim();
   if (q.length < 2) return json({ players: [] });
+  if (/[\u0600-\u06FF]/.test(q)) {
+    const mapped = AR_QUERY[q];
+    if (!mapped) return json({ players: [], note: 'بحث اللاعبين بالأسماء العربية متاح لأشهر اللاعبين بس دلوقتي، جرّب الاسم بالإنجليزي.' });
+    q = mapped;
+  }
 
-  const { data: cached } = await admin.from('ext_players').select('id,name,name_ar,photo,team,nationality,position').ilike('name', `%${q}%`).limit(8);
+  const { data: cached } = await admin.from('ext_players').select('id,name,name_ar,photo,team,nationality,nationality_ar,position,position_ar').ilike('name', `%${q}%`).limit(8);
   if (cached && cached.length) return json({ players: cached, cached: true });
 
   try {
