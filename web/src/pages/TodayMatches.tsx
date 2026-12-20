@@ -31,6 +31,7 @@ export default function TodayMatches() {
   const [arTeams, setArTeams] = useState<Record<string, string>>({});
   const [comps, setComps] = useState<Record<string, { ar: string; emblem: string | null }>>({});
   const [compIds, setCompIds] = useState<Set<string> | null>(null);
+  const [nextUp, setNextUp] = useState<M[]>([]);
 
   useEffect(() => {
     (async () => {
@@ -53,12 +54,22 @@ export default function TodayMatches() {
 
   useEffect(() => {
     (async () => {
+      if (!compIds) return;
       const from = dayStart(offset).toISOString();
       const to = dayStart(offset + 1).toISOString();
-      const { data } = await supabase.from('ext_matches').select('*').gte('utc_date', from).lt('utc_date', to).order('utc_date');
-      setRows(((data as M[]) ?? []).filter((m) => !compIds || compIds.has(m.competition_id)));
+      const { data } = await supabase.from('ext_matches').select('*').in('competition_id', [...compIds]).gte('utc_date', from).lt('utc_date', to).order('utc_date');
+      setRows((data as M[]) ?? []);
     })();
   }, [offset, compIds]);
+
+  useEffect(() => {
+    (async () => {
+      if (!compIds) return;
+      const from = new Date().toISOString();
+      const { data } = await supabase.from('ext_matches').select('*').in('competition_id', [...compIds]).gte('utc_date', from).neq('status', 'FINISHED').order('utc_date').limit(6);
+      setNextUp((data as M[]) ?? []);
+    })();
+  }, [compIds]);
 
   const groups = useMemo(() => {
     const map = new Map<string, M[]>();
@@ -108,7 +119,26 @@ export default function TodayMatches() {
             })}
           </div>
         ))
-      ) : <Empty icon="⚽" title="مفيش مباريات في اليوم ده" sub="جرّب يوم تاني" />}
+      ) : (
+        <>
+          <Empty icon="⚽" title="مفيش مباريات في اليوم ده" sub="جرّب يوم تاني من فوق" />
+          {nextUp.length ? (
+            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+              <div className="row between" style={{ padding: '10px 12px', borderBottom: '1px solid var(--border)' }}>
+                <strong style={{ fontSize: 13 }}>أقرب المباريات</strong>
+                <small className="muted">دوري النيل</small>
+              </div>
+              {nextUp.map((m) => (
+                <Link key={m.id} to={`/match/${m.id}`} className="ym-row" style={{ color: 'inherit' }}>
+                  <span className="ym-team home"><span className="ym-name">{teamPrimary(m.home_team_name, arTeams[m.home_team_id])}</span><TeamLogo name={m.home_team_name} url={m.home_team_crest} /></span>
+                  <span className="ym-score pending">{fmtTime(m.utc_date)}</span>
+                  <span className="ym-team away"><TeamLogo name={m.away_team_name} url={m.away_team_crest} /><span className="ym-name">{teamPrimary(m.away_team_name, arTeams[m.away_team_id])}</span></span>
+                </Link>
+              ))}
+            </div>
+          ) : null}
+        </>
+      )}
     </div>
   );
 }

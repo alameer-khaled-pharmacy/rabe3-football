@@ -1,92 +1,81 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { Badge, Card, Empty, Input, Spinner, TeamLogo } from '../components/ui';
-import { FORMAT_LABELS, POSITION_LABELS, STATUS_LABELS, SYSTEM_LABELS, type Player, type Team, type Tournament } from '../lib/types';
+import { Card, Empty, Input, Spinner, TeamLogo } from '../components/ui';
+
+interface Team { id: string; name: string; name_ar: string | null; crest: string | null }
+interface Comp { id: string; name: string; name_ar: string | null; emblem: string | null }
 
 export default function SearchPage() {
   const [q, setQ] = useState('');
   const [teams, setTeams] = useState<Team[]>([]);
-  const [players, setPlayers] = useState<(Player & { team_name?: string | null })[]>([]);
-  const [tournaments, setTournaments] = useState<Tournament[]>([]);
+  const [comps, setComps] = useState<Comp[]>([]);
   const [loading, setLoading] = useState(false);
-  const [touched, setTouched] = useState(false);
 
   useEffect(() => {
     const term = q.trim();
-    if (term.length < 2) {
-      setTeams([]); setPlayers([]); setTournaments([]); setTouched(false); return;
-    }
+    if (term.length < 1) { setTeams([]); setComps([]); return; }
+    let cancelled = false;
     setLoading(true);
     const t = setTimeout(async () => {
       const like = `%${term}%`;
-      const [tt, pl, tr] = await Promise.all([
-        supabase.from('teams').select('id,name,short_name,logo_url,photo_url,coach_name,manager_name,founded_on,city,format,owner_id,created_at,updated_at').ilike('name', like).limit(10),
-        supabase.from('players').select('id,team_id,user_id,full_name,photo_url,jersey_number,position,city,is_captain,status,created_at,updated_at').ilike('full_name', like).limit(10),
-        supabase.from('tournaments').select('*').ilike('name', like).limit(10),
+      const [a, b] = await Promise.all([
+        supabase.from('ext_teams').select('id,name,name_ar,crest').or(`name.ilike.${like},name_ar.ilike.${like}`).limit(30),
+        supabase.from('ext_competitions').select('id,name,name_ar,emblem').eq('visible', true).or(`name.ilike.${like},name_ar.ilike.${like}`).limit(10),
       ]);
-      setTeams((tt.data as Team[]) ?? []);
-      setPlayers((pl.data as Player[]) ?? []);
-      setTournaments((tr.data as Tournament[]) ?? []);
+      if (cancelled) return;
+      setTeams((a.data as Team[]) ?? []);
+      setComps((b.data as Comp[]) ?? []);
       setLoading(false);
-      setTouched(true);
-    }, 300);
-    return () => clearTimeout(t);
+    }, 250);
+    return () => { cancelled = true; clearTimeout(t); };
   }, [q]);
-
-  const total = teams.length + players.length + tournaments.length;
 
   return (
     <div>
-      <h1>البحث</h1>
+      <div className="hero">
+        <h1>البحث</h1>
+        <p>اكتب اسم فريق أو دوري، بالعربي أو الإنجليزي.</p>
+      </div>
       <Card>
-        <Input autoFocus placeholder="ابحث عن فريق، لاعب، أو بطولة" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Input autoFocus placeholder="اسم الفريق أو الدوري" value={q} onChange={(e) => setQ(e.target.value)} />
       </Card>
 
-      {loading ? <Spinner /> : !touched ? (
-        <Empty icon="🔎" title="اكتب حرفين على الأقل" sub="البحث في الفرق واللاعبين والبطولات" />
-      ) : total === 0 ? (
-        <Empty icon="🔎" title="مفيش نتايج" sub={`مفيش حاجة اسمها «${q}»`} />
-      ) : (
-        <>
-          {teams.length > 0 && (
-            <Card>
-              <div className="card-head"><h2>فرق</h2><Badge>{teams.length}</Badge></div>
-              {teams.map((t) => (
-                <Link key={t.id} to={`/teams/${t.id}`} className="row between" style={{ padding: '8px 0', borderBottom: '1px solid var(--border)' }}>
-                  <span className="row" style={{ gap: 10 }}>
-                    <TeamLogo name={t.name} url={t.logo_url} />
-                    <span style={{ fontWeight: 700 }}>{t.name}</span>
-                  </span>
-                  <small className="muted">{FORMAT_LABELS[t.format]}</small>
-                </Link>
-              ))}
-            </Card>
-          )}
-          {players.length > 0 && (
-            <Card>
-              <div className="card-head"><h2>لاعبين</h2><Badge>{players.length}</Badge></div>
-              {players.map((p) => (
-                <Link key={p.id} to={`/players/${p.id}`} className="row between" style={{ padding: '8px 0', borderBottom: '1px solid var(--border)' }}>
-                  <span style={{ fontWeight: 700 }}>{p.full_name}</span>
-                  <small className="muted">{p.position ? POSITION_LABELS[p.position] : ''}{p.jersey_number ? ` · ${p.jersey_number}` : ''}</small>
-                </Link>
-              ))}
-            </Card>
-          )}
-          {tournaments.length > 0 && (
-            <Card>
-              <div className="card-head"><h2>بطولات</h2><Badge>{tournaments.length}</Badge></div>
-              {tournaments.map((t) => (
-                <Link key={t.id} to={`/tournaments/${t.id}`} className="row between" style={{ padding: '8px 0', borderBottom: '1px solid var(--border)' }}>
-                  <span style={{ fontWeight: 700 }}>{t.name}</span>
-                  <small className="muted">{SYSTEM_LABELS[t.system]} · {STATUS_LABELS[t.status]}</small>
-                </Link>
-              ))}
-            </Card>
-          )}
-        </>
-      )}
+      {loading ? <Spinner /> : null}
+
+      {comps.length ? (
+        <Card>
+          <div className="card-head"><h2>الدوريات</h2></div>
+          {comps.map((c) => (
+            <Link key={c.id} to={`/competitions/${c.id}`} className="row between" style={{ padding: '10px 0', borderBottom: '1px solid var(--border)', color: 'inherit' }}>
+              <span className="row" style={{ gap: 10 }}>
+                <TeamLogo name={c.name_ar ?? c.name} url={c.emblem} />
+                <strong>{c.name_ar ?? c.name}</strong>
+              </span>
+              <span className="muted">›</span>
+            </Link>
+          ))}
+        </Card>
+      ) : null}
+
+      {teams.length ? (
+        <Card>
+          <div className="card-head"><h2>الفرق</h2></div>
+          {teams.map((t) => (
+            <Link key={t.id} to={`/team/${t.id}`} className="row between" style={{ padding: '10px 0', borderBottom: '1px solid var(--border)', color: 'inherit' }}>
+              <span className="row" style={{ gap: 10 }}>
+                <TeamLogo name={t.name_ar ?? t.name} url={t.crest} />
+                <strong>{t.name_ar ?? t.name}</strong>
+              </span>
+              <span className="muted">›</span>
+            </Link>
+          ))}
+        </Card>
+      ) : null}
+
+      {!loading && q.trim() && !teams.length && !comps.length ? (
+        <Empty icon="🔎" title="مفيش نتايج" sub="جرّب اسم تاني" />
+      ) : null}
     </div>
   );
 }

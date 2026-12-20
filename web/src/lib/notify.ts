@@ -14,6 +14,17 @@ export interface ReminderMatch {
 
 export const notificationsSupported = () => Capacitor.isNativePlatform();
 
+export interface NotifyPrefs { kickoff: boolean; result: boolean }
+const PREFS_KEY = 'rf-notify-prefs';
+export const getNotifyPrefs = (): NotifyPrefs => {
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    if (raw) return { kickoff: true, result: true, ...JSON.parse(raw) };
+  } catch { /* defaults below */ }
+  return { kickoff: true, result: true };
+};
+export const setNotifyPrefs = (p: NotifyPrefs) => localStorage.setItem(PREFS_KEY, JSON.stringify(p));
+
 function idFor(matchId: string, salt: number) {
   let h = salt;
   for (let i = 0; i < matchId.length; i += 1) h = (h * 31 + matchId.charCodeAt(i)) % 2147483000;
@@ -58,6 +69,7 @@ export async function syncMatchReminders(matches: ReminderMatch[]) {
     if (pending.notifications.length) {
       await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
     }
+    const prefs = getNotifyPrefs();
     const now = Date.now();
     const notifications = [];
     for (const m of matches) {
@@ -67,7 +79,7 @@ export async function syncMatchReminders(matches: ReminderMatch[]) {
       if (!Number.isFinite(kickoff) || kickoff < now) continue;
       const title = `${m.home_team_name ?? ''} × ${m.away_team_name ?? ''}`.trim();
       const early = kickoff - 30 * 60 * 1000;
-      if (early > now + 60 * 1000) {
+      if (prefs.kickoff && early > now + 60 * 1000) {
         notifications.push({
           id: idFor(m.id, 11),
           title: 'بعد نص ساعة',
@@ -77,14 +89,16 @@ export async function syncMatchReminders(matches: ReminderMatch[]) {
           schedule: { at: new Date(early), allowWhileIdle: true },
         });
       }
-      notifications.push({
-        id: idFor(m.id, 23),
-        title: 'المباراة بدأت',
-        body: title,
-        channelId: MATCH_CHANNEL,
-        smallIcon: 'ic_stat_rabe3',
-        schedule: { at: new Date(kickoff), allowWhileIdle: true },
-      });
+      if (prefs.kickoff) {
+        notifications.push({
+          id: idFor(m.id, 23),
+          title: 'المباراة بدأت',
+          body: title,
+          channelId: MATCH_CHANNEL,
+          smallIcon: 'ic_stat_rabe3',
+          schedule: { at: new Date(kickoff), allowWhileIdle: true },
+        });
+      }
     }
     if (notifications.length) await LocalNotifications.schedule({ notifications });
     return { scheduled: notifications.length };

@@ -20,6 +20,7 @@ export default function WorldTeam() {
   const [standing, setStanding] = useState<St | null>(null);
   const [comp, setComp] = useState<{ name_ar: string | null; name: string } | null>(null);
   const [ar, setAr] = useState<Record<string, string>>({});
+  const [tab, setTab] = useState<'all' | 'prev' | 'next'>('all');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -102,14 +103,19 @@ export default function WorldTeam() {
         </Card>
       ) : null}
 
-      <Card>
-        <div className="card-head"><h2>المباريات الجاية</h2></div>
-        {next.length ? next.map(row) : <Empty icon="📅" title="مفيش مباريات جاية في البيانات" />}
-      </Card>
+      <div className="tabs" style={{ marginBottom: 12 }}>
+        <button className={tab === 'all' ? 'active' : ''} onClick={() => setTab('all')}>كل المباريات</button>
+        <button className={tab === 'prev' ? 'active' : ''} onClick={() => setTab('prev')}>السابقة</button>
+        <button className={tab === 'next' ? 'active' : ''} onClick={() => setTab('next')}>القادمة</button>
+      </div>
 
       <Card>
-        <div className="card-head"><h2>آخر النتايج</h2></div>
-        {last.length ? last.map(row) : <Empty icon="📊" title="مفيش نتايج لسه" />}
+        <div className="card-head"><h2>{tab === 'all' ? 'كل مباريات الموسم' : tab === 'prev' ? 'المباريات السابقة' : 'المباريات القادمة'}</h2></div>
+        {(() => {
+          const list = tab === 'all' ? [...matches].reverse() : tab === 'prev' ? last : next;
+          if (!list.length) return <Empty icon="⚽" title={tab === 'next' ? 'مفيش مباريات قادمة في البيانات' : 'مفيش مباريات'} />;
+          return list.map(row);
+        })()}
       </Card>
     </div>
   );

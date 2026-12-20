@@ -32,6 +32,8 @@ export default function WorldMatch() {
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [positions, setPositions] = useState<{ home: number | null; away: number | null }>({ home: null, away: null });
+  const [h2h, setH2h] = useState<M[]>([]);
 
   const loadComments = useCallback(async () => {
     if (!id) return;
@@ -58,6 +60,14 @@ export default function WorldMatch() {
         const map: Record<string, string> = {};
         for (const row of (t.data ?? []) as { id: string; name_ar: string }[]) map[row.id] = row.name_ar;
         setAr(map);
+        const [st, prev] = await Promise.all([
+          supabase.from('ext_standings').select('team_id,position').eq('competition_id', match.competition_id),
+          supabase.from('ext_matches').select('*').eq('competition_id', match.competition_id).eq('status', 'FINISHED').or(`and(home_team_id.eq.${match.home_team_id},away_team_id.eq.${match.away_team_id}),and(home_team_id.eq.${match.away_team_id},away_team_id.eq.${match.home_team_id})`).order('utc_date', { ascending: false }).limit(5),
+        ]);
+        const posMap = new Map<string, number>();
+        for (const r of (st.data ?? []) as { team_id: string; position: number }[]) posMap.set(r.team_id, r.position);
+        setPositions({ home: posMap.get(match.home_team_id) ?? null, away: posMap.get(match.away_team_id) ?? null });
+        setH2h(((prev.data as M[]) ?? []).filter((x) => x.id !== match.id));
         setCompAr((c.data as { name_ar: string | null } | null)?.name_ar ?? null);
       }
       setLoading(false);
@@ -133,9 +143,24 @@ export default function WorldMatch() {
               <tr><th style={{ textAlign: 'right' }}>التاريخ</th><td>{fmtDate(m.utc_date)}</td></tr>
               <tr><th style={{ textAlign: 'right' }}>الوقت</th><td>{fmtTime(m.utc_date)} بتوقيت القاهرة</td></tr>
               <tr><th style={{ textAlign: 'right' }}>الحالة</th><td>{finished ? 'انتهت المباراة' : m.status === 'IN_PLAY' ? 'جارية الآن' : 'لم تبدأ'}</td></tr>
+              {positions.home ? <tr><th style={{ textAlign: 'right' }}>مركز {home}</th><td>المركز {positions.home} في الجدول</td></tr> : null}
+              {positions.away ? <tr><th style={{ textAlign: 'right' }}>مركز {away}</th><td>المركز {positions.away} في الجدول</td></tr> : null}
               <tr><td colSpan={2} className="muted" style={{ fontSize: 12, textAlign: 'right' }}>الملعب والحكم والنقل مش متاحين من المصدر المجاني.</td></tr>
             </tbody>
           </table>
+        </Card>
+      ) : null}
+
+      {tab === 'details' && h2h.length ? (
+        <Card>
+          <div className="card-head"><h2>مواجهات سابقة</h2></div>
+          {h2h.map((x) => (
+            <Link key={x.id} to={`/match/${x.id}`} className="ym-row" style={{ color: 'inherit' }}>
+              <span className="ym-team home"><span className="ym-name">{teamPrimary(x.home_team_name, ar[x.home_team_id])}</span><TeamLogo name={x.home_team_name} url={x.home_team_crest} /></span>
+              <span className="ym-score">{x.home_score} - {x.away_score}</span>
+              <span className="ym-team away"><TeamLogo name={x.away_team_name} url={x.away_team_crest} /><span className="ym-name">{teamPrimary(x.away_team_name, ar[x.away_team_id])}</span></span>
+            </Link>
+          ))}
         </Card>
       ) : null}
 
