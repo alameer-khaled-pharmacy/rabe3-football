@@ -73,7 +73,7 @@ export default function CompetitionsList({ kind }: { kind: 'league' | 'cup' }) {
 
       {region === 'قاري' ? (
         <p className="muted" style={{ fontSize: 12, marginBottom: 10 }}>
-          المسابقات القارية المتاحة من المصدر هي اللي تحت. كأس الأمم الأفريقية وكأس آسيا ودوري أبطال آسيا وكأس الخليج وكأس العرب ودوري الأمم وبطولة الأندية العالمية وبطولات السيدات والشباب وكرة الصالات مش متاحة من المصدر المجاني، فمش معروضة هنا بدل ما تظهر فاضية.
+          المسابقات القارية المتاحة من المصدر هي اللي تحت، وكل واحدة مكتوب آخر نسخة اتلعبت. كأس الخليج وكأس العالم للأندية وكرة الصالات والشاطئية مش موجودة في المصدر المجاني خالص، فمش معروضة بدل ما تظهر فاضية. وبطولات زي كأس الأمم الأفريقية وكأس آسيا ودوري الأمم بتظهر بآخر نسخة لعبت لأنها مش مقامة دلوقتي.
         </p>
       ) : null}
 
@@ -89,7 +89,7 @@ export default function CompetitionsList({ kind }: { kind: 'league' | 'cup' }) {
                   <TeamLogo name={c.name_ar ?? c.name} url={c.emblem} />
                   <span>
                     <span className="team-name"><span className="ar" style={{ fontWeight: 800 }}>{c.name_ar ?? c.name}</span></span>
-                    <small className="muted">{hasData ? `${n.upcoming} جاية · ${n.matches} مباراة` : (c.source_has_fixtures ? 'لسه ما اتزامنش' : 'مش متاح من المصدر')}</small>
+                    <small className="muted">{hasData ? `${n.upcoming ? `${n.upcoming} جاية · ` : ''}${n.matches} مباراة${!n.upcoming && n.matches ? ' · مش مقامة دلوقتي' : ''}` : (c.source_has_fixtures ? 'لسه ما اتزامنش' : 'مش متاح من المصدر')}</small>
                   </span>
                 </span>
                 <span className="muted">{hasData ? '›' : ''}</span>
