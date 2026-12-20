@@ -62,6 +62,18 @@ export default function Profile() {
       </Card>
 
       <Card>
+        <div className="card-head"><h2>إيه اللي مش متاح وليه</h2></div>
+        <ul style={{ margin: 0, paddingInlineStart: 18, fontSize: 13, lineHeight: 1.9 }} className="muted">
+          <li>تفاصيل الماتش: الهدافين والبطاقات والتشكيل والحكم والإحصائيات مش موجودة في المصدر المجاني، فمش بنعرضها بدل ما نألفها.</li>
+          <li>الدقيقة اللحظية: مفيش، والنتايج بتوصل متأخرة. بنكتب آخر وقت تحديث في كل شاشة.</li>
+          <li>أخبار الفريق: مفيش مصدر إخباري متاح.</li>
+          <li>كأس الخليج وكأس العالم للأندية وكرة الصالات والكرة الشاطئية: مش في المصدر خالص.</li>
+          <li>دوري روسيا، ودوري الدرجة التانية في مصر وتونس والعراق والأردن: مش في المصدر.</li>
+          <li>مجموعات البطولات: المصدر بيرجّع الأدوار بس، من غير تقسيم مجموعات.</li>
+        </ul>
+      </Card>
+
+      <Card>
         <div className="card-head"><h2>المظهر</h2></div>
         <div className="row" style={{ gap: 8 }}>
           <button className={`chip ${theme === 'dark' ? 'on' : ''}`} onClick={() => switchTheme('dark')}>داكن</button>
