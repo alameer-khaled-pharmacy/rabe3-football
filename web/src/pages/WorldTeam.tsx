@@ -84,7 +84,9 @@ export default function WorldTeam() {
       const list = (rows as M[]) ?? [];
       setMatches(list);
       if (!list.length) {
-        const { data: st } = await supabase.from('v_history_status').select('pending').eq('competition_id', (standing?.competition_id ?? '')).eq('season', s).maybeSingle();
+        const compKey = (standing?.competition_id ?? matches[0]?.competition_id ?? '');
+        const providerKey = compKey === 'EGY1' ? '4829' : compKey;
+        const { data: st } = await supabase.from('v_history_status').select('pending').eq('competition_id', providerKey).eq('season', s).maybeSingle();
         const pending = (st as { pending?: number } | null)?.pending ?? 0;
         setSeasonNote(pending > 0
           ? 'مباريات الموسم ده لسه بتتنزل من المصدر، مش موجودة عندنا دلوقتي'
