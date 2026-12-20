@@ -89,7 +89,7 @@ export default function CompetitionsList({ kind }: { kind: 'league' | 'cup' }) {
                   <TeamLogo name={c.name_ar ?? c.name} url={c.emblem} />
                   <span>
                     <span className="team-name"><span className="ar" style={{ fontWeight: 800 }}>{c.name_ar ?? c.name}</span></span>
-                    <small className="muted">{hasData ? `${n.upcoming ? `${n.upcoming} جاية · ` : ''}${n.matches} مباراة${!n.upcoming && n.matches ? ' · مش مقامة دلوقتي' : ''}` : (c.last_sync_result === 'ok_empty' ? 'مش متاح من المصدر' : 'لسه ما اتزامنش')}</small>
+                    <small className="muted">{hasData ? `${n.upcoming ? `${n.upcoming} جاية · ` : ''}${n.matches} مباراة${!n.upcoming && n.matches && c.kind === 'cup' ? ' · مش مقامة دلوقتي' : ''}` : (c.last_sync_result === 'ok_empty' ? 'مش متاح من المصدر' : 'لسه ما اتزامنش')}</small>
                   </span>
                 </span>
                 <span className="muted">{hasData ? '›' : ''}</span>
