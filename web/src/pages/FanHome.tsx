@@ -75,7 +75,7 @@ export default function FanHome() {
       ]);
       const egyIds = new Set(((egy.data ?? []) as { team_id: string }[]).map((r) => r.team_id));
       const all = ((page.data as ExtTeam[]) ?? []).slice();
-      const arName = (t: ExtTeam) => t.name_ar ?? t.name;
+      const arName = (t: ExtTeam) => t.name_ar ?? '…';
       const pinRank = (t: ExtTeam) => (t.name === 'Al Ahly' ? 0 : t.name === 'Zamalek' ? 1 : 2);
       const rank = (t: ExtTeam) => (pinRank(t) < 2 ? 0 : egyIds.has(t.id) ? 1 : 2);
       all.sort((a, b) => rank(a) - rank(b) || pinRank(a) - pinRank(b) || arName(a).localeCompare(arName(b), 'ar'));
@@ -125,7 +125,7 @@ export default function FanHome() {
   const toggle = (t: ExtTeam) => {
     setFavs((cur) => (cur.some((f) => f.id === t.id)
       ? cur.filter((f) => f.id !== t.id)
-      : [...cur, { id: t.id, name: t.name_ar ?? t.name }]));
+      : [...cur, { id: t.id, name: t.name_ar ?? '…' }]));
   };
 
   const saveChoices = async () => {
@@ -178,8 +178,8 @@ export default function FanHome() {
                 style={{ width: '100%', background: 'transparent', border: 0, borderBottom: '1px solid var(--border)', padding: '10px 0', cursor: 'pointer', color: 'inherit' }}
               >
                 <span className="row" style={{ gap: 10 }}>
-                  <TeamLogo name={t.name_ar ?? t.name} url={t.crest} />
-                  <span style={{ fontWeight: 700 }}>{t.name_ar ?? t.name}</span>
+                  <TeamLogo name={t.name_ar ?? '…'} url={t.crest} />
+                  <span style={{ fontWeight: 700 }}>{t.name_ar ?? '…'}</span>
                 </span>
                 <span style={{ color: isChosen(t.id) ? 'var(--primary)' : 'var(--muted)', fontWeight: 900 }}>{isChosen(t.id) ? '✓' : '+'}</span>
               </button>

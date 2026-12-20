@@ -72,8 +72,8 @@ export default function SearchPage() {
           {comps.map((c) => (
             <Link key={c.id} to={`/competitions/${c.id}`} className="row between" style={{ padding: '10px 0', borderBottom: '1px solid var(--border)', color: 'inherit' }}>
               <span className="row" style={{ gap: 10 }}>
-                <TeamLogo name={c.name_ar ?? c.name} url={c.emblem} />
-                <strong>{c.name_ar ?? c.name}</strong>
+                <TeamLogo name={c.name_ar ?? '…'} url={c.emblem} />
+                <strong>{c.name_ar ?? '…'}</strong>
               </span>
               <span className="muted">›</span>
             </Link>
@@ -87,9 +87,9 @@ export default function SearchPage() {
           {teams.map((t) => (
             <Link key={t.id} to={`/team/${t.id}`} className="row between" style={{ padding: '10px 0', borderBottom: '1px solid var(--border)', color: 'inherit' }}>
               <span className="row" style={{ gap: 10 }}>
-                <TeamLogo name={t.name_ar ?? t.name} url={t.crest} />
+                <TeamLogo name={t.name_ar ?? '…'} url={t.crest} />
                 <span>
-                  <strong>{t.name_ar ?? t.name}</strong>
+                  <strong>{t.name_ar ?? '…'}</strong>
                   {t.name_ar && t.name_ar !== t.name ? <><br /><small className="muted">{t.name}</small></> : null}
                 </span>
               </span>

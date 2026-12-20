@@ -136,7 +136,7 @@ export default function WorldTeam() {
             <h1 style={{ margin: 0 }}>{teamPrimary(team.name, team.name_ar)}</h1>
             {standing && comp ? (
               <div style={{ marginTop: 6, fontSize: 13 }}>
-                {comp.name_ar ?? comp.name} · المركز {standing.position} · {standing.points} نقطة
+                {comp.name_ar ?? '…'} · المركز {standing.position} · {standing.points} نقطة
               </div>
             ) : null}
           </div>
@@ -146,7 +146,7 @@ export default function WorldTeam() {
       {standing ? (
         <Card>
           <div className="row between">
-            <Link to={`/competitions/${standing.competition_id}`} className="btn ghost sm">جدول {comp?.name_ar ?? comp?.name ?? 'الدوري'}</Link>
+            <Link to={`/competitions/${standing.competition_id}`} className="btn ghost sm">جدول {comp?.name_ar ?? 'الدوري'}</Link>
             <small className="muted">{standing.played} مباراة</small>
           </div>
         </Card>

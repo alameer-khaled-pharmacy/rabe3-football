@@ -25,7 +25,8 @@ export default function CompetitionDetail() {
   const [matches, setMatches] = useState<Match[]>([]);
   const [table, setTable] = useState<Standing[]>([]);
   const [loading, setLoading] = useState(true);
-  const { teams: ar } = useNameMaps();
+  const maps = useNameMaps();
+  const ar = maps.teams;
   const [tab, setTab] = useState<'table' | 'fixtures' | 'results' | 'rounds'>('table');
 
   useEffect(() => {
@@ -50,7 +51,7 @@ export default function CompetitionDetail() {
     })();
   }, [id]);
 
-  if (loading) return <Spinner />;
+  if (loading || !maps.ready) return <Spinner />;
 
   const now = Date.now();
   const finishedCount = matches.filter((m) => m.status === 'FINISHED').length;
@@ -93,7 +94,7 @@ export default function CompetitionDetail() {
         <div className="row" style={{ gap: 12 }}>
           {comp?.emblem ? <TeamLogo name={comp.name} url={comp.emblem} /> : null}
           <div>
-            <h1 style={{ margin: 0 }}>{comp?.name_ar ?? comp?.name ?? 'البطولة'}</h1>
+            <h1 style={{ margin: 0 }}>{comp?.name_ar ?? 'البطولة'}</h1>
             <small style={{ color: 'rgba(255,255,255,.75)' }}>
               {areaName(comp?.area_name)}
               {lastRefresh ? ` · آخر تحديث ${new Date(lastRefresh).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })}` : ''}

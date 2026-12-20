@@ -10,8 +10,13 @@ export function dayKey(value: string | Date) {
   return dayKeyFmt.format(d);
 }
 
-export function teamPrimary(name: string, nameAr?: string | null) {
-  return nameAr && nameAr.trim() ? nameAr : name;
+/**
+ * The Arabic name for a club, or a neutral placeholder while the name map is
+ * still loading. The raw source name is never shown: it is Latin and the app
+ * is Arabic only.
+ */
+export function teamPrimary(_name: string, nameAr?: string | null) {
+  return nameAr && nameAr.trim() ? nameAr : '…';
 }
 
 const CLUB_PREFIXES = /^(?:\d+\.\s*)?(?:FC|AFC|AC|AS|SS|SSC|SV|TSG|VfB|VfL|SC|RC|RCD|CA|CF|UD|US|CD|GD|SK|FK|BK|IF|AFC)\s+/i;

@@ -40,7 +40,7 @@ export default function CompetitionsList({ kind }: { kind: 'league' | 'cup' }) {
       const ca = counts[a.id]?.matches ?? 0;
       const cb = counts[b.id]?.matches ?? 0;
       if (!!ca !== !!cb) return cb - ca;
-      return (a.name_ar ?? a.name).localeCompare(b.name_ar ?? b.name, 'ar');
+      return (a.name_ar ?? '…').localeCompare(b.name_ar ?? '…', 'ar');
     });
     return list;
   }, [comps, counts, region]);
@@ -86,9 +86,9 @@ export default function CompetitionsList({ kind }: { kind: 'league' | 'cup' }) {
               <Link key={c.id} to={`/competitions/${c.id}`} className="row between"
                 style={{ padding: '10px 0', borderBottom: '1px solid var(--border)', color: 'inherit' }}>
                 <span className="row" style={{ gap: 10 }}>
-                  <TeamLogo name={c.name_ar ?? c.name} url={c.emblem} />
+                  <TeamLogo name={c.name_ar ?? '…'} url={c.emblem} />
                   <span>
-                    <span className="team-name"><span className="ar" style={{ fontWeight: 800 }}>{c.name_ar ?? c.name}</span></span>
+                    <span className="team-name"><span className="ar" style={{ fontWeight: 800 }}>{c.name_ar ?? '…'}</span></span>
                     <small className="muted">{hasData ? `${n.upcoming ? `${n.upcoming} جاية · ` : ''}${n.matches} مباراة${!n.upcoming && n.matches && c.kind === 'cup' ? ' · مش مقامة دلوقتي' : ''}` : (c.last_sync_result === 'ok_empty' ? 'مش متاح من المصدر' : 'لسه ما اتزامنش')}</small>
                   </span>
                 </span>

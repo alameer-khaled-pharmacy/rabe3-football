@@ -21,7 +21,7 @@ export default function Competitions() {
         const pa = a.id === 'EGY1' ? 0 : 1;
         const pb = b.id === 'EGY1' ? 0 : 1;
         if (pa !== pb) return pa - pb;
-        return (a.name_ar ?? a.name).localeCompare(b.name_ar ?? b.name, 'ar');
+        return (a.name_ar ?? '…').localeCompare(b.name_ar ?? '…', 'ar');
       });
       setComps(list);
       const map: Record<string, number> = {};
@@ -56,10 +56,10 @@ export default function Competitions() {
               style={{ padding: '10px 0', borderBottom: '1px solid var(--border)', color: 'inherit' }}
             >
               <span className="row" style={{ gap: 10 }}>
-                <TeamLogo name={c.name_ar ?? c.name} url={c.emblem} />
+                <TeamLogo name={c.name_ar ?? '…'} url={c.emblem} />
                 <span>
                   <span className="team-name">
-                    <span className="ar" style={{ fontWeight: 800 }}>{c.name_ar ?? c.name}</span>
+                    <span className="ar" style={{ fontWeight: 800 }}>{c.name_ar ?? '…'}</span>
                   </span>
                   <small className="muted">
                     <span className="tag">{c.id === 'EGY1' ? 'دوري' : 'كأس'}</span>
