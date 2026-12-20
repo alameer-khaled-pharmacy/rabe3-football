@@ -4,28 +4,32 @@ import { supabase } from '../lib/supabase';
 import { Card, Empty, Input, Spinner, TeamLogo } from '../components/ui';
 
 interface Team { id: string; name: string; name_ar: string | null; crest: string | null }
-interface Comp { id: string; name: string; name_ar: string | null; emblem: string | null }
+interface Comp { id: string; name: string; name_ar: string | null; emblem: string | null; area_name: string | null }
+interface MRow { id: string; home_team_name: string; away_team_name: string; utc_date: string }
 
 export default function SearchPage() {
   const [q, setQ] = useState('');
   const [teams, setTeams] = useState<Team[]>([]);
   const [comps, setComps] = useState<Comp[]>([]);
+  const [games, setGames] = useState<MRow[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const term = q.trim();
-    if (term.length < 1) { setTeams([]); setComps([]); return; }
+    if (term.length < 1) { setTeams([]); setComps([]); setGames([]); return; }
     let cancelled = false;
     setLoading(true);
     const t = setTimeout(async () => {
       const like = `%${term}%`;
-      const [a, b] = await Promise.all([
+      const [a, b, c] = await Promise.all([
         supabase.from('ext_teams').select('id,name,name_ar,crest').or(`name.ilike.${like},name_ar.ilike.${like}`).limit(30),
-        supabase.from('ext_competitions').select('id,name,name_ar,emblem').or(`name.ilike.${like},name_ar.ilike.${like}`).limit(10),
+        supabase.from('ext_competitions').select('id,name,name_ar,emblem,area_name').or(`name.ilike.${like},name_ar.ilike.${like},area_name.ilike.${like}`).limit(12),
+        supabase.from('ext_matches').select('id,home_team_name,away_team_name,utc_date').or(`home_team_name.ilike.${like},away_team_name.ilike.${like}`).order('utc_date', { ascending: false }).limit(10),
       ]);
       if (cancelled) return;
       setTeams((a.data as Team[]) ?? []);
       setComps((b.data as Comp[]) ?? []);
+      setGames((c.data as MRow[]) ?? []);
       setLoading(false);
     }, 250);
     return () => { cancelled = true; clearTimeout(t); };
@@ -76,7 +80,23 @@ export default function SearchPage() {
         </Card>
       ) : null}
 
-      {!loading && q.trim() && !teams.length && !comps.length ? (
+      {games.length ? (
+        <Card>
+          <div className="card-head"><h2>مباريات</h2></div>
+          {games.map((m) => (
+            <Link key={m.id} to={`/match/${m.id}`} className="row between" style={{ padding: '10px 0', borderBottom: '1px solid var(--border)', color: 'inherit' }}>
+              <span>{m.home_team_name} - {m.away_team_name}</span>
+              <small className="muted">{new Date(m.utc_date).toLocaleDateString('ar-EG')}</small>
+            </Link>
+          ))}
+        </Card>
+      ) : null}
+
+      {q.trim().length > 0 ? (
+        <p className="muted" style={{ fontSize: 12 }}>البحث بيغطي الفرق والمسابقات والدول والمباريات. اللاعبون مش متاحين من المصدر المجاني.</p>
+      ) : null}
+
+      {!loading && q.trim() && !teams.length && !comps.length && !games.length ? (
         <Empty icon="🔎" title="مفيش نتايج" sub="جرّب اسم تاني" />
       ) : null}
     </div>

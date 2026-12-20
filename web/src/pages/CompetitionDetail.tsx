@@ -31,8 +31,8 @@ export default function CompetitionDetail() {
     (async () => {
       const [c, m, s, t] = await Promise.all([
         supabase.from('ext_competitions').select('name,name_ar,emblem,area_name,kind').eq('id', id).maybeSingle(),
-        supabase.from('ext_matches').select('*').eq('competition_id', id).order('utc_date').limit(120),
-        supabase.from('ext_standings').select('*').eq('competition_id', id).order('position').limit(40),
+        supabase.from('ext_matches').select('*').eq('competition_id', id).eq('season_start', 2026).order('utc_date').limit(120),
+        supabase.from('ext_standings').select('*').eq('competition_id', id).eq('season_start', 2026).order('position').limit(40),
         supabase.from('ext_teams').select('id,name_ar').not('name_ar', 'is', null),
       ]);
       const map: Record<string, string> = {};
