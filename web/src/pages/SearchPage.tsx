@@ -6,17 +6,20 @@ import { Card, Empty, Input, Spinner, TeamLogo } from '../components/ui';
 interface Team { id: string; name: string; name_ar: string | null; crest: string | null }
 interface Comp { id: string; name: string; name_ar: string | null; emblem: string | null; area_name: string | null }
 interface MRow { id: string; home_team_name: string; away_team_name: string; utc_date: string }
+interface Player { id: string; name: string; photo: string | null; nationality: string | null; position: string | null }
 
 export default function SearchPage() {
   const [q, setQ] = useState('');
   const [teams, setTeams] = useState<Team[]>([]);
   const [comps, setComps] = useState<Comp[]>([]);
   const [games, setGames] = useState<MRow[]>([]);
+  const [players, setPlayers] = useState<Player[]>([]);
+  const [playersNote, setPlayersNote] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const term = q.trim();
-    if (term.length < 1) { setTeams([]); setComps([]); setGames([]); return; }
+    if (term.length < 1) { setTeams([]); setComps([]); setGames([]); setPlayers([]); setPlayersNote(null); return; }
     let cancelled = false;
     setLoading(true);
     const t = setTimeout(async () => {
@@ -30,6 +33,19 @@ export default function SearchPage() {
       setTeams((a.data as Team[]) ?? []);
       setComps((b.data as Comp[]) ?? []);
       setGames((c.data as MRow[]) ?? []);
+      if (term.length >= 3) {
+        try {
+          const { data: pl } = await supabase.functions.invoke('search-players', { body: { q: term } });
+          const res = pl as { players?: Player[]; note?: string } | null;
+          setPlayers(res?.players ?? []);
+          setPlayersNote(res?.note ?? null);
+        } catch {
+          setPlayersNote('بحث اللاعبين مش متاح دلوقتي');
+        }
+      } else {
+        setPlayers([]);
+        setPlayersNote(null);
+      }
       setLoading(false);
     }, 250);
     return () => { cancelled = true; clearTimeout(t); };
@@ -80,6 +96,24 @@ export default function SearchPage() {
         </Card>
       ) : null}
 
+      {players.length ? (
+        <Card>
+          <div className="card-head"><h2>لاعبون</h2></div>
+          {players.map((p) => (
+            <div key={p.id} className="row between" style={{ padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
+              <span className="row" style={{ gap: 10 }}>
+                <TeamLogo name={p.name} url={p.photo} />
+                <span>
+                  <strong>{p.name}</strong>
+                  <br />
+                  <small className="muted">{[p.position, p.nationality].filter(Boolean).join(' · ')}</small>
+                </span>
+              </span>
+            </div>
+          ))}
+        </Card>
+      ) : null}
+
       {games.length ? (
         <Card>
           <div className="card-head"><h2>مباريات</h2></div>
@@ -93,7 +127,10 @@ export default function SearchPage() {
       ) : null}
 
       {q.trim().length > 0 ? (
-        <p className="muted" style={{ fontSize: 12 }}>البحث بيغطي الفرق والمسابقات والدول والمباريات. اللاعبون مش متاحين من المصدر المجاني.</p>
+        <p className="muted" style={{ fontSize: 12 }}>
+          البحث بيغطي الفرق والمسابقات والدول والمباريات، واللاعبين بيتجابوا من المصدر وقت البحث.
+          {playersNote ? ` ${playersNote}` : ''}
+        </p>
       ) : null}
 
       {!loading && q.trim() && !teams.length && !comps.length && !games.length ? (
