@@ -30,12 +30,13 @@ export default function TodayMatches() {
   const [loading, setLoading] = useState(true);
   const [arTeams, setArTeams] = useState<Record<string, string>>({});
   const [comps, setComps] = useState<Record<string, { ar: string; emblem: string | null }>>({});
+  const [compIds, setCompIds] = useState<Set<string> | null>(null);
 
   useEffect(() => {
     (async () => {
       const [t, c] = await Promise.all([
         supabase.from('ext_teams').select('id,name_ar').not('name_ar', 'is', null),
-        supabase.from('ext_competitions').select('id,name,name_ar,emblem'),
+        supabase.from('ext_competitions').select('id,name,name_ar,emblem,visible').eq('visible', true),
       ]);
       const tm: Record<string, string> = {};
       for (const r of (t.data ?? []) as { id: string; name_ar: string }[]) tm[r.id] = r.name_ar;
@@ -45,6 +46,7 @@ export default function TodayMatches() {
         cm[r.id] = { ar: r.name_ar ?? r.name, emblem: r.emblem };
       }
       setComps(cm);
+      setCompIds(new Set(Object.keys(cm)));
       setLoading(false);
     })();
   }, []);
@@ -54,9 +56,9 @@ export default function TodayMatches() {
       const from = dayStart(offset).toISOString();
       const to = dayStart(offset + 1).toISOString();
       const { data } = await supabase.from('ext_matches').select('*').gte('utc_date', from).lt('utc_date', to).order('utc_date');
-      setRows((data as M[]) ?? []);
+      setRows(((data as M[]) ?? []).filter((m) => !compIds || compIds.has(m.competition_id)));
     })();
-  }, [offset]);
+  }, [offset, compIds]);
 
   const groups = useMemo(() => {
     const map = new Map<string, M[]>();

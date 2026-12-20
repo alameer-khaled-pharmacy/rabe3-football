@@ -37,6 +37,39 @@ Deno.serve(async (req) => {
   if (!isService && (syncKey === '' || key !== syncKey)) return json({ error: 'unauthorized' }, 401);
 
   const provider = new FootballDataOrg(token);
+
+  const recomputeStandings = async (compId: string, seasonStart: number) => {
+    const { data: played } = await admin
+      .from('ext_matches')
+      .select('home_team_id,home_team_name,home_team_crest,away_team_id,away_team_name,away_team_crest,home_score,away_score')
+      .eq('competition_id', compId).eq('status', 'FINISHED').limit(1000);
+    type Agg = { id: string; name: string; crest: string | null; p: number; w: number; d: number; l: number; gf: number; ga: number; pts: number };
+    const table = new Map<string, Agg>();
+    const bump = (id: string, name: string, crest: string | null, gf: number, ga: number) => {
+      const a = table.get(id) ?? { id, name, crest, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+      a.p += 1; a.gf += gf; a.ga += ga;
+      if (gf > ga) { a.w += 1; a.pts += 3; } else if (gf === ga) { a.d += 1; a.pts += 1; } else { a.l += 1; }
+      table.set(id, a);
+    };
+    for (const m of (played ?? []) as any[]) {
+      if (m.home_score === null || m.away_score === null) continue;
+      bump(String(m.home_team_id), m.home_team_name, m.home_team_crest, m.home_score, m.away_score);
+      bump(String(m.away_team_id), m.away_team_name, m.away_team_crest, m.away_score, m.home_score);
+    }
+    const ordered = [...table.values()].sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf || a.name.localeCompare(b.name));
+    const standings = ordered.map((a, i) => ({
+      provider: 'thesportsdb', competition_id: compId, season_start: seasonStart, position: i + 1,
+      team_id: a.id, team_name: a.name, team_crest: a.crest,
+      played: a.p, won: a.w, drawn: a.d, lost: a.l, goals_for: a.gf, goals_against: a.ga,
+      goal_difference: a.gf - a.ga, points: a.pts, fetched_at: new Date().toISOString(),
+    }));
+    if (!standings.length) return 0;
+    await admin.from('ext_standings').delete().eq('competition_id', compId).eq('season_start', seasonStart);
+    const { error } = await admin.from('ext_standings').insert(standings);
+    if (error) throw error;
+    return standings.length;
+  };
+
   const calls: string[] = [];
   const started = new Date();
   const result: Record<string, unknown> = {};
@@ -255,6 +288,9 @@ Deno.serve(async (req) => {
     } catch (err) {
       result.egyptian_error = String(err).slice(0, 200);
     }
+
+
+    // 5) Single-league product: only the Egyptian league is synced and shown.
 
     result.calls = calls;
     result.ok = true;

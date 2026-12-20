@@ -13,7 +13,7 @@ export default function Competitions() {
   useEffect(() => {
     (async () => {
       const [c, m] = await Promise.all([
-        supabase.from('ext_competitions').select('id,name,name_ar,code,area_name,emblem').order('name'),
+        supabase.from('ext_competitions').select('id,name,name_ar,code,area_name,emblem,region,visible').eq('visible', true).order('name'),
         supabase.from('ext_matches').select('competition_id,status'),
       ]);
       const list = ((c.data as Comp[]) ?? []).slice();
@@ -36,16 +36,19 @@ export default function Competitions() {
 
   if (loading) return <Spinner />;
 
+  const visible = comps;
+
   return (
     <div>
       <div className="hero">
-        <h1>البطولات</h1>
-        <p>كل المسابقات اللي بنغطيها، بمبارياتها ونتايجها وترتيبها.</p>
+        <h1>دوري النيل</h1>
+        <p>الدوري المصري الممتاز: الجدول والمباريات والنتايج.</p>
       </div>
 
-      {comps.length ? (
+
+      {visible.length ? (
         <Card>
-          {comps.map((c) => (
+          {visible.map((c) => (
             <Link
               key={c.id}
               to={`/competitions/${c.id}`}
@@ -66,18 +69,8 @@ export default function Competitions() {
           ))}
         </Card>
       ) : (
-        <Empty icon="🏆" title="لسه مفيش مسابقات" sub="المزامنة بتجيب المسابقات من مزود البيانات" />
+        <Empty icon="🏆" title="مفيش مسابقات في القسم ده" sub="المزامنة بتجيب المسابقات من مزود البيانات" />
       )}
-
-      <Card>
-        <div className="row between">
-          <div>
-            <strong>بطولاتك اللي عملتها</strong>
-            <div><small className="muted">لو عايز تعمل بطولة بين أصحابك وتسحب قرعة</small></div>
-          </div>
-          <Link to="/my-tournaments" className="btn ghost sm">افتح</Link>
-        </div>
-      </Card>
     </div>
   );
 }

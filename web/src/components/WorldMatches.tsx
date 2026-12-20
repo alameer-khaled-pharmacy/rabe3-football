@@ -25,7 +25,7 @@ export default function WorldMatches() {
       const to = new Date(Date.now() + 8 * 24 * 3600 * 1000).toISOString();
       const [teamsRes, compsRes] = await Promise.all([
         supabase.from('ext_teams').select('id,name_ar').not('name_ar', 'is', null),
-        supabase.from('ext_competitions').select('id,name_ar').not('name_ar', 'is', null),
+        supabase.from('ext_competitions').select('id,name_ar').eq('visible', true).not('name_ar', 'is', null),
       ]);
       const tmap: Record<string, string> = {};
       for (const t of (teamsRes.data ?? []) as { id: string; name_ar: string }[]) tmap[t.id] = t.name_ar;
