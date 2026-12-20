@@ -31,7 +31,7 @@ export default function WorldTeam() {
     (async () => {
       const [t, m, s] = await Promise.all([
         supabase.from('ext_teams').select('id,name,name_ar,crest').eq('id', id).maybeSingle(),
-        supabase.from('ext_matches').select('*').or(`home_team_id.eq.${id},away_team_id.eq.${id}`).order('utc_date').limit(80),
+        supabase.from('ext_matches').select('*').or(`home_team_id.eq.${id},away_team_id.eq.${id}`).eq('season_start', 2026).order('utc_date').limit(80),
         supabase.from('ext_standings').select('competition_id,position,played,points,goal_difference').eq('team_id', id).order('position').limit(1),
       ]);
       setTeam((t.data as Team) ?? null);
@@ -47,6 +47,20 @@ export default function WorldTeam() {
         setComp((data as { name_ar: string | null; name: string }) ?? null);
       }
       setLoading(false);
+    })();
+  }, [id]);
+
+  useEffect(() => {
+    if (!id) return;
+    (async () => {
+      const { data } = await supabase.from('ext_matches').select('season_start').or(`home_team_id.eq.${id},away_team_id.eq.${id}`).not('season_start', 'is', null).order('season_start', { ascending: false }).limit(1);
+      const row = ((data ?? []) as { season_start: number }[])[0];
+      if (row?.season_start && row.season_start !== 2026) {
+        const target = `${row.season_start}-${row.season_start + 1}`;
+        setSeason(target);
+        const { data: rows2 } = await supabase.from('ext_matches').select('*').or(`home_team_id.eq.${id},away_team_id.eq.${id}`).eq('season_start', row.season_start).order('utc_date').limit(80);
+        setMatches((rows2 as M[]) ?? []);
+      }
     })();
   }, [id]);
 
@@ -69,8 +83,13 @@ export default function WorldTeam() {
       const { data: rows } = await supabase.from('ext_matches').select('*').or(`home_team_id.eq.${id},away_team_id.eq.${id}`).eq('season_start', start).order('utc_date').limit(80);
       const list = (rows as M[]) ?? [];
       setMatches(list);
-      if (!(res?.matches ?? 0)) setSeasonNote(res?.note ?? 'المصدر مابيرجعش مباريات للموسم ده');
-      else if (!list.length) setSeasonNote('المصدر بيرجع أول ١٥ مباراة من الموسم بس، ومباريات الفريق ده مش فيهم');
+      if (!list.length) {
+        const { data: st } = await supabase.from('v_history_status').select('pending').eq('competition_id', (standing?.competition_id ?? '')).eq('season', s).maybeSingle();
+        const pending = (st as { pending?: number } | null)?.pending ?? 0;
+        setSeasonNote(pending > 0
+          ? 'مباريات الموسم ده لسه بتتنزل من المصدر، مش موجودة عندنا دلوقتي'
+          : 'المصدر مابيرجعش مباريات للفريق ده في الموسم ده');
+      }
     } catch {
       setSeasonNote('مقدرتش أجيب الموسم ده، جرّب تاني');
     }
