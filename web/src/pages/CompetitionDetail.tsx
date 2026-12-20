@@ -42,9 +42,12 @@ export default function CompetitionDetail() {
       setMatches((m.data as Match[]) ?? []);
       const rows = (s.data as Standing[]) ?? [];
       setTable(rows);
-      const finished = ((m.data as Match[]) ?? []).filter((x) => x.status === 'FINISHED').length;
+      const all = (m.data as Match[]) ?? [];
+      const finished = all.filter((x) => x.status === 'FINISHED').length;
+      const nowMs = Date.now();
+      const upcomingCount = all.filter((x) => x.status !== 'FINISHED' && new Date(x.utc_date).getTime() >= nowMs - 3 * 3600 * 1000).length;
       const official = rows.length > 0 && rows[0]?.provider === 'football-data';
-      if (!rows.length || (!official && finished < 10)) setTab('fixtures');
+      if (!rows.length || (!official && finished < 10)) setTab(!upcomingCount && finished > 0 ? 'results' : 'fixtures');
       setLoading(false);
     })();
   }, [id]);
