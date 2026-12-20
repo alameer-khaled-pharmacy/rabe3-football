@@ -28,7 +28,8 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route element={<Layout />}>
-          <Route index element={<FanHome />} />
+          <Route index element={<TodayMatches />} />
+          <Route path="favorites" element={<FanHome />} />
           <Route path="manage" element={<Home />} />
           <Route path="teams" element={<Teams />} />
           <Route path="teams/:id" element={<TeamDetail />} />

@@ -13,6 +13,7 @@ interface Match {
 interface Standing {
   position: number; team_id: string; team_name: string; team_crest: string | null;
   played: number; won: number; drawn: number; lost: number; goal_difference: number; points: number;
+  provider: string | null;
 }
 interface Comp { name: string; name_ar: string | null; emblem: string | null; area_name: string | null; kind: string | null }
 
@@ -42,7 +43,8 @@ export default function CompetitionDetail() {
       const rows = (s.data as Standing[]) ?? [];
       setTable(rows);
       const finished = ((m.data as Match[]) ?? []).filter((x) => x.status === 'FINISHED').length;
-      if (!rows.length || finished < 10) setTab('fixtures');
+      const official = rows.length > 0 && rows[0]?.provider === 'football-data';
+      if (!rows.length || (!official && finished < 10)) setTab('fixtures');
       setLoading(false);
     })();
   }, [id]);
@@ -51,7 +53,8 @@ export default function CompetitionDetail() {
 
   const now = Date.now();
   const finishedCount = matches.filter((m) => m.status === 'FINISHED').length;
-  const showTable = table.length > 0 && finishedCount >= 10;
+  const officialTable = table.length > 0 && table[0]?.provider === 'football-data';
+  const showTable = officialTable || (table.length > 0 && finishedCount >= 10);
   const lastRefresh = matches.reduce<string | null>((acc, m) => {
     const f = (m as unknown as { fetched_at?: string }).fetched_at ?? null;
     return f && (!acc || f > acc) ? f : acc;
@@ -62,9 +65,9 @@ export default function CompetitionDetail() {
   const row = (m: Match) => (
     <Link key={m.id} to={`/match/${m.id}`} className="match-row" style={{ color: 'inherit' }}>
       <div className="team home">
-        <span className="team-name" style={{ alignItems: 'flex-end' }}>
+        <Link to={`/team/${m.home_team_id}`} className="team-name" style={{ alignItems: 'flex-end', color: 'inherit' }}>
           <span className="ar">{teamPrimary(m.home_team_name, ar[m.home_team_id])}</span>
-        </span>
+        </Link>
         <TeamLogo name={m.home_team_name} url={m.home_team_crest} />
       </div>
       <div style={{ textAlign: 'center' }}>
@@ -75,9 +78,9 @@ export default function CompetitionDetail() {
       </div>
       <div className="team away">
         <TeamLogo name={m.away_team_name} url={m.away_team_crest} />
-        <span className="team-name">
+        <Link to={`/team/${m.away_team_id}`} className="team-name" style={{ color: 'inherit' }}>
           <span className="ar">{teamPrimary(m.away_team_name, ar[m.away_team_id])}</span>
-        </span>
+        </Link>
       </div>
       {m.matchday ? <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--muted)' }}>{comp?.kind === 'cup' ? 'دور' : 'جولة'} {m.matchday}</div> : null}
     </Link>
@@ -120,7 +123,7 @@ export default function CompetitionDetail() {
 
       {tab === 'table' ? (
         <Card>
-          <div className="card-head"><h2>الترتيب</h2><small className="muted">محسوب من النتائج</small></div>
+          <div className="card-head"><h2>الترتيب</h2><small className="muted">{officialTable ? 'جدول رسمي من المصدر' : 'محسوب من النتائج'}</small></div>
           {table.length ? (
             <div className="table-wrap">
               <table className="st-table">
