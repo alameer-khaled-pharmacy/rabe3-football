@@ -1,5 +1,5 @@
 import Splash from './components/Splash';
-import Competitions from './pages/Competitions';
+import CompetitionsList from './pages/CompetitionsList';
 import CompetitionDetail from './pages/CompetitionDetail';
 import WorldMatch from './pages/WorldMatch';
 import WorldTeam from './pages/WorldTeam';
@@ -32,12 +32,13 @@ export default function App() {
           <Route path="manage" element={<Home />} />
           <Route path="teams" element={<Teams />} />
           <Route path="teams/:id" element={<TeamDetail />} />
-          <Route path="competitions" element={<Competitions />} />
+          <Route path="competitions" element={<CompetitionsList kind="league" />} />
+          <Route path="leagues" element={<CompetitionsList kind="league" />} />
           <Route path="competitions/:id" element={<CompetitionDetail />} />
           <Route path="match/:id" element={<WorldMatch />} />
           <Route path="team/:id" element={<WorldTeam />} />
           <Route path="my-tournaments" element={<Tournaments />} />
-          <Route path="tournaments" element={<Tournaments />} />
+          <Route path="tournaments" element={<CompetitionsList kind="cup" />} />
           <Route path="tournaments/:id" element={<TournamentDetail />} />
           <Route path="tournaments/:id/draw" element={<DrawPage />} />
           <Route path="matches" element={<TodayMatches />} />

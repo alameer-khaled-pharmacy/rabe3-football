@@ -14,7 +14,7 @@ interface Standing {
   position: number; team_id: string; team_name: string; team_crest: string | null;
   played: number; won: number; drawn: number; lost: number; goal_difference: number; points: number;
 }
-interface Comp { name: string; name_ar: string | null; emblem: string | null; area_name: string | null }
+interface Comp { name: string; name_ar: string | null; emblem: string | null; area_name: string | null; kind: string | null }
 
 export default function CompetitionDetail() {
   const { id } = useParams<{ id: string }>();
@@ -29,7 +29,7 @@ export default function CompetitionDetail() {
     if (!id) return;
     (async () => {
       const [c, m, s, t] = await Promise.all([
-        supabase.from('ext_competitions').select('name,name_ar,emblem,area_name').eq('id', id).maybeSingle(),
+        supabase.from('ext_competitions').select('name,name_ar,emblem,area_name,kind').eq('id', id).maybeSingle(),
         supabase.from('ext_matches').select('*').eq('competition_id', id).order('utc_date').limit(120),
         supabase.from('ext_standings').select('*').eq('competition_id', id).order('position').limit(40),
         supabase.from('ext_teams').select('id,name_ar').not('name_ar', 'is', null),
@@ -72,7 +72,7 @@ export default function CompetitionDetail() {
           <span className="ar">{teamPrimary(m.away_team_name, ar[m.away_team_id])}</span>
         </span>
       </div>
-      {m.matchday ? <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--muted)' }}>{id === '5185' ? 'دور' : 'جولة'} {m.matchday}</div> : null}
+      {m.matchday ? <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--muted)' }}>{comp?.kind === 'cup' ? 'دور' : 'جولة'} {m.matchday}</div> : null}
     </Link>
   );
 

@@ -8,7 +8,8 @@ import { initials } from '../lib/format';
 const NAV = [
   { to: '/', label: 'المفضلة', icon: '⭐' },
   { to: '/matches', label: 'المباريات', icon: '⚽' },
-  { to: '/competitions', label: 'البطولات', icon: '🏆' },
+  { to: '/leagues', label: 'الدوريات', icon: '🏆' },
+  { to: '/tournaments', label: 'البطولات', icon: '🥇' },
   { to: '/profile', label: 'حسابي', icon: '👤' },
 ];
 
