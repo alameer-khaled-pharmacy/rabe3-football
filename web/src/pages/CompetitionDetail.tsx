@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { Card, Empty, ScoreLine, Spinner, TeamLogo } from '../components/ui';
 import { fmtDate, fmtTime, teamPrimary } from '../lib/format';
 import { FD_ATTRIBUTION } from '../lib/about';
+import { areaName } from '../lib/names';
 
 interface Match {
   id: string; utc_date: string; status: string; matchday: number | null;
@@ -98,7 +99,7 @@ export default function CompetitionDetail() {
           <div>
             <h1 style={{ margin: 0 }}>{comp?.name_ar ?? comp?.name ?? 'البطولة'}</h1>
             <small style={{ color: 'rgba(255,255,255,.75)' }}>
-              {comp?.area_name ?? ''}
+              {areaName(comp?.area_name)}
               {lastRefresh ? ` · آخر تحديث ${new Date(lastRefresh).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })}` : ''}
             </small>
           </div>

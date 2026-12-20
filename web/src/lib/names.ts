@@ -18,6 +18,19 @@ export interface NameMaps {
 
 const EMPTY: NameMaps = { teams: {}, comps: {}, compMeta: {}, ready: false };
 
+/** Country/area names the providers send in English, rendered in Arabic. */
+const AREA_AR: Record<string, string> = {
+  england: 'إنجلترا', europe: 'أوروبا', netherlands: 'هولندا', brazil: 'البرازيل',
+  spain: 'إسبانيا', italy: 'إيطاليا', germany: 'ألمانيا', portugal: 'البرتغال',
+  france: 'فرنسا', world: 'العالم', scotland: 'اسكتلندا', turkey: 'تركيا',
+  'south america': 'أمريكا الجنوبية', 'north america': 'أمريكا الشمالية', africa: 'أفريقيا', asia: 'آسيا',
+};
+
+export function areaName(value?: string | null) {
+  if (!value || !value.trim()) return '';
+  return AREA_AR[value.trim().toLowerCase()] ?? value;
+}
+
 let cache: NameMaps | null = null;
 let inflight: Promise<NameMaps> | null = null;
 
@@ -36,7 +49,7 @@ async function load(): Promise<NameMaps> {
   }[]) {
     const ar = r.name_ar ?? r.name;
     comps[r.id] = ar;
-    compMeta[r.id] = { ar, emblem: r.emblem, region: r.region, area: r.area_name, kind: r.kind };
+    compMeta[r.id] = { ar, emblem: r.emblem, region: r.region, area: areaName(r.area_name), kind: r.kind };
   }
   return { teams, comps, compMeta, ready: true };
 }

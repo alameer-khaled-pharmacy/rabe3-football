@@ -19,6 +19,14 @@ function ymd(date: Date) {
   return date.toISOString().slice(0, 10);
 }
 
+const AREA_AR: Record<string, string> = {
+  england: 'إنجلترا', europe: 'أوروبا', netherlands: 'هولندا', brazil: 'البرازيل',
+  spain: 'إسبانيا', italy: 'إيطاليا', germany: 'ألمانيا', portugal: 'البرتغال',
+  france: 'فرنسا', world: 'العالم', scotland: 'اسكتلندا', turkey: 'تركيا',
+  'south america': 'أمريكا الجنوبية', 'north america': 'أمريكا الشمالية', africa: 'أفريقيا', asia: 'آسيا',
+};
+const areaAr = (v: string | null | undefined) => (v && AREA_AR[v.trim().toLowerCase()]) || v || null;
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
@@ -81,7 +89,7 @@ Deno.serve(async (req) => {
     const freeRows = comps
       .filter((c) => c.code && FREE_COMPETITIONS.includes(c.code))
       .map((c) => ({
-        id: c.code!, provider: 'football-data', name: c.name, code: c.code, area_name: c.area ?? null,
+        id: c.code!, provider: 'football-data', name: c.name, code: c.code, area_name: areaAr(c.area),
         emblem: c.emblem ?? null, plan: 'free', updated_at: new Date().toISOString(),
       }));
     if (freeRows.length) await admin.from('ext_competitions').upsert(freeRows, { onConflict: 'id' });
