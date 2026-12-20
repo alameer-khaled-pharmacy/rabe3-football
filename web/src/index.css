@@ -301,3 +301,5 @@ tbody tr:hover { background: color-mix(in srgb, var(--primary) 5%, transparent);
 .ym-name { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ym-score { text-align: center; font-size: 17px; font-weight: 900; letter-spacing: .5px; background: var(--surface-2); border-radius: 10px; padding: 6px 4px; }
 .ym-score.pending { font-size: 13px; font-weight: 800; color: var(--muted); background: transparent; }
+
+.tag { display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 7px; background: rgba(255,255,255,.12); color: rgba(255,255,255,.85); }

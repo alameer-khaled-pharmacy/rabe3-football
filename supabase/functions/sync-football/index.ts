@@ -290,6 +290,59 @@ Deno.serve(async (req) => {
     }
 
 
+    // 4b) Egyptian League Cup (TheSportsDB league 5185). Two rounds per run,
+    //     cycling over its five rounds; knockout/group so no table is built.
+    try {
+      const CUP = { league: '5185', season: '2026-2027', rounds: 5, compId: '5185', compName: 'Egypt League Cup' };
+      const { data: stateCup } = await admin.from('provider_sync').select('last_run_at,message').eq('id', 'thesportsdb:cup-cursor').maybeSingle();
+      const lastCup = stateCup?.last_run_at ? new Date(stateCup.last_run_at).getTime() : 0;
+      if (Date.now() - lastCup > 8 * 60 * 1000) {
+        let cursor = Number(stateCup?.message ?? '1') || 1;
+        const rounds = [cursor, cursor + 1].map((r) => ((r - 1) % CUP.rounds) + 1);
+        let cupMatches = 0;
+        for (const r of rounds) {
+          try {
+            const res = await fetch(`https://www.thesportsdb.com/api/v1/json/123/eventsround.php?id=${CUP.league}&r=${r}&s=${CUP.season}`);
+            const text = await res.text();
+            if (!text.startsWith('{')) throw new Error(`provider said: ${text.slice(0, 60)}`);
+            const data = JSON.parse(text);
+            const events: any[] = data?.events ?? [];
+            const teamRows = new Map<string, Record<string, unknown>>();
+            const rows = events.filter((e) => e?.idEvent && e?.idHomeTeam && e?.idAwayTeam).map((e) => {
+              const played = e.intHomeScore !== null && e.intHomeScore !== '' && e.intAwayScore !== null && e.intAwayScore !== '';
+              teamRows.set(String(e.idHomeTeam), { id: String(e.idHomeTeam), provider: 'thesportsdb', name: e.strHomeTeam, crest: e.strHomeTeamBadge ?? null, updated_at: new Date().toISOString() });
+              teamRows.set(String(e.idAwayTeam), { id: String(e.idAwayTeam), provider: 'thesportsdb', name: e.strAwayTeam, crest: e.strAwayTeamBadge ?? null, updated_at: new Date().toISOString() });
+              const stamp = e.strTimestamp ? `${e.strTimestamp}+02:00` : `${e.dateEvent}T${e.strTime ?? '00:00:00'}+02:00`;
+              return {
+                id: String(e.idEvent), provider: 'thesportsdb', competition_id: CUP.compId, competition_name: CUP.compName,
+                season_start: 2026, matchday: e.intRound ? Number(e.intRound) : null, utc_date: stamp,
+                status: played ? 'FINISHED' : 'TIMED',
+                home_team_id: String(e.idHomeTeam), home_team_name: e.strHomeTeam, home_team_crest: e.strHomeTeamBadge ?? null,
+                away_team_id: String(e.idAwayTeam), away_team_name: e.strAwayTeam, away_team_crest: e.strAwayTeamBadge ?? null,
+                home_score: played ? Number(e.intHomeScore) : null, away_score: played ? Number(e.intAwayScore) : null,
+                fetched_at: new Date().toISOString(),
+              };
+            });
+            if (teamRows.size) await admin.from('ext_teams').upsert([...teamRows.values()], { onConflict: 'id' });
+            if (rows.length) await admin.from('ext_matches').upsert(rows, { onConflict: 'id' });
+            cupMatches += rows.length;
+          } catch (err) {
+            result[`cup_round_${r}_error`] = String(err).slice(0, 160);
+          }
+          await new Promise((r) => setTimeout(r, 5200));
+        }
+        calls.push('cup');
+        await admin.from('provider_sync').upsert({
+          id: 'thesportsdb:cup-cursor', provider: 'thesportsdb', resource: 'cursor',
+          last_run_at: new Date().toISOString(), last_success_at: new Date().toISOString(),
+          status: 'ok', message: String(cursor + 2), items: cupMatches, calls: calls.length,
+        }, { onConflict: 'id' });
+        result.cup = { rounds, matches: cupMatches };
+      }
+    } catch (err) {
+      result.cup_error = String(err).slice(0, 200);
+    }
+
     // 5) Single-league product: only the Egyptian league is synced and shown.
 
     result.calls = calls;

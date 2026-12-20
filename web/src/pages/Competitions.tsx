@@ -41,8 +41,8 @@ export default function Competitions() {
   return (
     <div>
       <div className="hero">
-        <h1>دوري النيل</h1>
-        <p>الدوري المصري الممتاز: الجدول والمباريات والنتايج.</p>
+        <h1>البطولات</h1>
+        <p>الدوري المصري وكأس الرابطة: الجدول والمباريات والنتايج.</p>
       </div>
 
 
@@ -61,7 +61,10 @@ export default function Competitions() {
                   <span className="team-name">
                     <span className="ar" style={{ fontWeight: 800 }}>{c.name_ar ?? c.name}</span>
                   </span>
-                  <small className="muted">{c.area_name ?? ''}</small>
+                  <small className="muted">
+                    <span className="tag">{c.id === 'EGY1' ? 'دوري' : 'كأس'}</span>
+                    {' '}{c.area_name ?? ''}
+                  </small>
                 </span>
               </span>
               <span className="muted">{counts[c.id] ? `${counts[c.id]} مباراة` : '›'}</span>

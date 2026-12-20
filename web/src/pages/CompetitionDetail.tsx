@@ -39,7 +39,9 @@ export default function CompetitionDetail() {
       setAr(map);
       setComp((c.data as Comp) ?? null);
       setMatches((m.data as Match[]) ?? []);
-      setTable((s.data as Standing[]) ?? []);
+      const rows = (s.data as Standing[]) ?? [];
+      setTable(rows);
+      if (!rows.length) setTab('fixtures');
       setLoading(false);
     })();
   }, [id]);
@@ -70,7 +72,7 @@ export default function CompetitionDetail() {
           <span className="ar">{teamPrimary(m.away_team_name, ar[m.away_team_id])}</span>
         </span>
       </div>
-      {m.matchday ? <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--muted)' }}>جولة {m.matchday}</div> : null}
+      {m.matchday ? <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--muted)' }}>{id === '5185' ? 'دور' : 'جولة'} {m.matchday}</div> : null}
     </Link>
   );
 
@@ -87,7 +89,7 @@ export default function CompetitionDetail() {
       </div>
 
       <div className="tabs" style={{ marginBottom: 12 }}>
-        <button className={tab === 'table' ? 'active' : ''} onClick={() => setTab('table')}>الجدول</button>
+        {table.length ? <button className={tab === 'table' ? 'active' : ''} onClick={() => setTab('table')}>الجدول</button> : null}
         <button className={tab === 'fixtures' ? 'active' : ''} onClick={() => setTab('fixtures')}>المباريات</button>
         <button className={tab === 'results' ? 'active' : ''} onClick={() => setTab('results')}>النتايج</button>
       </div>
