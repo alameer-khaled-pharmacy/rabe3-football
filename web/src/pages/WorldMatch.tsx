@@ -54,7 +54,7 @@ export default function WorldMatch() {
       setM(match);
       if (match) {
         const [t, c] = await Promise.all([
-          supabase.from('ext_teams').select('id,name_ar').not('name_ar', 'is', null),
+          supabase.from('ext_teams').select('id,name_ar').not('name_ar', 'is', null).limit(5000),
           supabase.from('ext_competitions').select('name_ar').eq('id', match.competition_id).maybeSingle(),
         ]);
         const map: Record<string, string> = {};

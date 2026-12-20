@@ -35,7 +35,7 @@ export default function WorldTeam() {
         supabase.from('ext_standings').select('competition_id,position,played,points,goal_difference').eq('team_id', id).order('position').limit(1),
       ]);
       setTeam((t.data as Team) ?? null);
-      const { data: arRows } = await supabase.from('ext_teams').select('id,name_ar').not('name_ar', 'is', null);
+      const { data: arRows } = await supabase.from('ext_teams').select('id,name_ar').not('name_ar', 'is', null).limit(5000);
       const map: Record<string, string> = {};
       for (const r of (arRows ?? []) as { id: string; name_ar: string }[]) map[r.id] = r.name_ar;
       setAr(map);
