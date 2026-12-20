@@ -14,14 +14,14 @@ export interface ReminderMatch {
 
 export const notificationsSupported = () => Capacitor.isNativePlatform();
 
-export interface NotifyPrefs { kickoff: boolean; result: boolean }
+export interface NotifyPrefs { kickoff: boolean; result: boolean; schedule: boolean }
 const PREFS_KEY = 'rf-notify-prefs';
 export const getNotifyPrefs = (): NotifyPrefs => {
   try {
     const raw = localStorage.getItem(PREFS_KEY);
-    if (raw) return { kickoff: true, result: true, ...JSON.parse(raw) };
+    if (raw) return { kickoff: true, result: true, schedule: true, ...JSON.parse(raw) };
   } catch { /* defaults below */ }
-  return { kickoff: true, result: true };
+  return { kickoff: true, result: true, schedule: true };
 };
 export const setNotifyPrefs = (p: NotifyPrefs) => localStorage.setItem(PREFS_KEY, JSON.stringify(p));
 

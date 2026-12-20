@@ -65,7 +65,10 @@ export default function SearchPage() {
             <Link key={t.id} to={`/team/${t.id}`} className="row between" style={{ padding: '10px 0', borderBottom: '1px solid var(--border)', color: 'inherit' }}>
               <span className="row" style={{ gap: 10 }}>
                 <TeamLogo name={t.name_ar ?? t.name} url={t.crest} />
-                <strong>{t.name_ar ?? t.name}</strong>
+                <span>
+                  <strong>{t.name_ar ?? t.name}</strong>
+                  {t.name_ar && t.name_ar !== t.name ? <><br /><small className="muted">{t.name}</small></> : null}
+                </span>
               </span>
               <span className="muted">›</span>
             </Link>

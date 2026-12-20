@@ -22,6 +22,9 @@ export default function WorldTeam() {
   const [ar, setAr] = useState<Record<string, string>>({});
   const [tab, setTab] = useState<'all' | 'prev' | 'next'>('all');
   const [loading, setLoading] = useState(true);
+  const [season, setSeason] = useState('2026-2027');
+  const [seasonBusy, setSeasonBusy] = useState(false);
+  const [seasonNote, setSeasonNote] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -46,6 +49,31 @@ export default function WorldTeam() {
       setLoading(false);
     })();
   }, [id]);
+
+  const loadSeason = async (s: string) => {
+    if (!id || seasonBusy) return;
+    setSeason(s);
+    setSeasonNote(null);
+    const start = Number(s.slice(0, 4));
+    if (start === 2026) {
+      const { data } = await supabase.from('ext_matches').select('*').or(`home_team_id.eq.${id},away_team_id.eq.${id}`).eq('season_start', 2026).order('utc_date').limit(80);
+      setMatches((data as M[]) ?? []);
+      return;
+    }
+    setSeasonBusy(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('team-season', { body: { teamId: id, season: s } });
+      if (error) throw error;
+      const res = data as { matches?: number; note?: string; message?: string; error?: string };
+      if (res?.error) { setSeasonNote(res.message ?? 'المصدر مشغول، جرّب تاني'); setSeasonBusy(false); return; }
+      const { data: rows } = await supabase.from('ext_matches').select('*').or(`home_team_id.eq.${id},away_team_id.eq.${id}`).eq('season_start', start).order('utc_date').limit(80);
+      setMatches((rows as M[]) ?? []);
+      if (!(res?.matches ?? 0)) setSeasonNote(res?.note ?? 'المصدر مابيرجعش مباريات للموسم ده');
+    } catch {
+      setSeasonNote('مقدرتش أجيب الموسم ده، جرّب تاني');
+    }
+    setSeasonBusy(false);
+  };
 
   if (loading) return <Spinner />;
   if (!team) return <Empty icon="🔎" title="الفريق مش موجود" />;
@@ -103,6 +131,15 @@ export default function WorldTeam() {
         </Card>
       ) : null}
 
+      <div className="tabs" style={{ marginBottom: 8 }}>
+        {['2026-2027', '2025-2026', '2024-2025', '2023-2024'].map((s) => (
+          <button key={s} className={season === s ? 'active' : ''} onClick={() => loadSeason(s)} disabled={seasonBusy}>
+            {seasonBusy && season === s ? '...' : s}
+          </button>
+        ))}
+      </div>
+      {seasonNote ? <p className="muted" style={{ fontSize: 12, marginBottom: 8 }}>{seasonNote}</p> : null}
+      <p className="muted" style={{ fontSize: 12, marginBottom: 8 }}>التشكيل والمدرب والأخبار مش متاحين من المصدر المجاني.</p>
       <div className="tabs" style={{ marginBottom: 12 }}>
         <button className={tab === 'all' ? 'active' : ''} onClick={() => setTab('all')}>كل المباريات</button>
         <button className={tab === 'prev' ? 'active' : ''} onClick={() => setTab('prev')}>السابقة</button>
