@@ -4,6 +4,7 @@ const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-sync-key',
 };
+const CANON: Record<string, string> = { '4829': 'EGY1' };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
 Deno.serve(async (req) => {
@@ -53,7 +54,7 @@ Deno.serve(async (req) => {
           teamRows.set(String(e.idAwayTeam), { id: String(e.idAwayTeam), provider: 'thesportsdb', name: e.strAwayTeam, crest: e.strAwayTeamBadge ?? null, updated_at: new Date().toISOString() });
           const stamp = e.strTimestamp ? `${e.strTimestamp}+02:00` : `${e.dateEvent}T${e.strTime ?? '00:00:00'}+02:00`;
           return {
-            id: String(e.idEvent), provider: 'thesportsdb', competition_id: job.competition_id, competition_name: e.strLeague ?? '',
+            id: String(e.idEvent), provider: 'thesportsdb', competition_id: CANON[job.competition_id] ?? job.competition_id, competition_name: e.strLeague ?? '',
             season_start: seasonStart, matchday: e.intRound ? Number(e.intRound) : job.round, utc_date: stamp,
             status: played ? 'FINISHED' : 'TIMED',
             home_team_id: String(e.idHomeTeam), home_team_name: e.strHomeTeam, home_team_crest: e.strHomeTeamBadge ?? null,
