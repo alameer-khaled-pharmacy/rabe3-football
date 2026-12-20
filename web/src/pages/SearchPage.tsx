@@ -17,8 +17,41 @@ export default function SearchPage() {
   const [games, setGames] = useState<MRow[]>([]);
   const [players, setPlayers] = useState<Player[]>([]);
   const [playersNote, setPlayersNote] = useState<string | null>(null);
-  const { teams: arTeams } = useNameMaps();
+  const { teams: arTeams, comps: arComps } = useNameMaps();
+  const [compOf, setCompOf] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const ids = teams.map((t) => t.id);
+    if (!ids.length) { setCompOf({}); return; }
+    let alive = true;
+    (async () => {
+      const { data } = await supabase.from('ext_standings').select('team_id,competition_id').in('team_id', ids);
+      if (!alive) return;
+      const map: Record<string, string> = {};
+      for (const r of (data ?? []) as { team_id: string; competition_id: string }[]) {
+        if (!map[r.team_id]) map[r.team_id] = arComps[r.competition_id] ?? '';
+      }
+      const missing = ids.filter((id) => !map[id]);
+      if (missing.length) {
+        const list = missing.join(',');
+        const { data: ms } = await supabase
+          .from('ext_matches')
+          .select('home_team_id,away_team_id,competition_id,utc_date')
+          .or(`home_team_id.in.(${list}),away_team_id.in.(${list})`)
+          .order('utc_date', { ascending: false })
+          .limit(400);
+        for (const m of (ms ?? []) as { home_team_id: string; away_team_id: string; competition_id: string }[]) {
+          for (const tid of [m.home_team_id, m.away_team_id]) {
+            if (missing.includes(tid) && !map[tid]) map[tid] = arComps[m.competition_id] ?? '';
+          }
+        }
+      }
+      if (!alive) return;
+      setCompOf(map);
+    })();
+    return () => { alive = false; };
+  }, [teams, arComps]);
 
   useEffect(() => {
     const term = q.trim();
@@ -90,7 +123,7 @@ export default function SearchPage() {
                 <TeamLogo name={t.name_ar ?? '…'} url={t.crest} />
                 <span>
                   <strong>{t.name_ar ?? '…'}</strong>
-                  {t.name_ar && t.name_ar !== t.name ? <><br /><small className="muted">{t.name}</small></> : null}
+                  {compOf[t.id] ? <><br /><small className="muted">{compOf[t.id]}</small></> : null}
                 </span>
               </span>
               <span className="muted">›</span>
@@ -132,7 +165,7 @@ export default function SearchPage() {
       {q.trim().length > 0 ? (
         <p className="muted" style={{ fontSize: 12 }}>
           البحث بيغطي الفرق والمسابقات والدول والمباريات، واللاعبين بيتجابوا من المصدر وقت البحث.
-          {playersNote ? ` ${playersNote}` : ''}
+          {playersNote && !teams.length && !comps.length && !games.length ? ` ${playersNote}` : ''}
         </p>
       ) : null}
 
