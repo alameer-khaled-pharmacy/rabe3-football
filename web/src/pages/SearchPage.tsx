@@ -133,7 +133,7 @@ export default function SearchPage() {
         </p>
       ) : null}
 
-      {!loading && q.trim() && !teams.length && !comps.length && !games.length ? (
+      {!loading && q.trim() && !teams.length && !comps.length && !games.length && !players.length ? (
         <Empty icon="🔎" title="مفيش نتايج" sub="جرّب اسم تاني" />
       ) : null}
     </div>
