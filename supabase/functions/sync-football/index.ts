@@ -343,6 +343,66 @@ Deno.serve(async (req) => {
       result.cup_error = String(err).slice(0, 200);
     }
 
+    // 4c) Rotation over the wider competition list (free key: ~1 request / 9s).
+    //     Each run advances one competition by two rounds, oldest-first.
+    try {
+      const PRIORITY = ['4668','4678','4663','4520','4828','4753','4823','4826','5250','5055','5056','5245','4802','4827','4745','4328','4335','4332','4331','4334','4480','5071','4482'];
+      const { data: compRows } = await admin.from('ext_competitions').select('id,name,name_ar,kind').in('id', PRIORITY);
+      const comps = (compRows ?? []) as any[];
+      const { data: states } = await admin.from('provider_sync').select('id,last_run_at,message').like('id', 'thesportsdb:comp:%');
+      const stateMap = new Map<string, any>();
+      for (const st of (states ?? []) as any[]) stateMap.set(String(st.id).replace('thesportsdb:comp:', ''), st);
+      const order = comps.map((c) => {
+        const st = stateMap.get(String(c.id));
+        return { c, last: st?.last_run_at ? new Date(st.last_run_at).getTime() : 0, cursor: Number(st?.message ?? '1') || 1 };
+      }).sort((a, b) => a.last - b.last);
+      const pick = order[0];
+      if (pick && Date.now() - pick.last > 10 * 60 * 1000) {
+        const totalRounds = pick.c.kind === 'cup' ? 5 : 17;
+        const rounds = [pick.cursor, pick.cursor + 1].map((r) => ((r - 1) % totalRounds) + 1);
+        let count = 0;
+        for (const r of rounds) {
+          try {
+            const res = await fetch(`https://www.thesportsdb.com/api/v1/json/123/eventsround.php?id=${pick.c.id}&r=${r}&s=2026-2027`);
+            const text = await res.text();
+            if (!text.startsWith('{')) throw new Error(`provider said: ${text.slice(0, 40)}`);
+            const data = JSON.parse(text);
+            const events: any[] = data?.events ?? [];
+            const teamRows = new Map<string, Record<string, unknown>>();
+            const rows = events.filter((e) => e?.idEvent && e?.idHomeTeam && e?.idAwayTeam).map((e) => {
+              const played = e.intHomeScore !== null && e.intHomeScore !== '' && e.intAwayScore !== null && e.intAwayScore !== '';
+              teamRows.set(String(e.idHomeTeam), { id: String(e.idHomeTeam), provider: 'thesportsdb', name: e.strHomeTeam, crest: e.strHomeTeamBadge ?? null, updated_at: new Date().toISOString() });
+              teamRows.set(String(e.idAwayTeam), { id: String(e.idAwayTeam), provider: 'thesportsdb', name: e.strAwayTeam, crest: e.strAwayTeamBadge ?? null, updated_at: new Date().toISOString() });
+              const stamp = e.strTimestamp ? `${e.strTimestamp}+02:00` : `${e.dateEvent}T${e.strTime ?? '00:00:00'}+02:00`;
+              return {
+                id: String(e.idEvent), provider: 'thesportsdb', competition_id: String(pick.c.id), competition_name: pick.c.name,
+                season_start: 2026, matchday: e.intRound ? Number(e.intRound) : null, utc_date: stamp,
+                status: played ? 'FINISHED' : 'TIMED',
+                home_team_id: String(e.idHomeTeam), home_team_name: e.strHomeTeam, home_team_crest: e.strHomeTeamBadge ?? null,
+                away_team_id: String(e.idAwayTeam), away_team_name: e.strAwayTeam, away_team_crest: e.strAwayTeamBadge ?? null,
+                home_score: played ? Number(e.intHomeScore) : null, away_score: played ? Number(e.intAwayScore) : null,
+                fetched_at: new Date().toISOString(),
+              };
+            });
+            if (teamRows.size) await admin.from('ext_teams').upsert([...teamRows.values()], { onConflict: 'id' });
+            if (rows.length) await admin.from('ext_matches').upsert(rows, { onConflict: 'id' });
+            count += rows.length;
+          } catch (err) {
+            result[`rot_${pick.c.id}_r${r}_error`] = String(err).slice(0, 120);
+          }
+          await new Promise((r2) => setTimeout(r2, 9000));
+        }
+        await admin.from('provider_sync').upsert({
+          id: `thesportsdb:comp:${pick.c.id}`, provider: 'thesportsdb', resource: 'competition',
+          last_run_at: new Date().toISOString(), last_success_at: new Date().toISOString(),
+          status: 'ok', message: String(pick.cursor + 2), items: count, calls: calls.length,
+        }, { onConflict: 'id' });
+        result.rotation = { competition: pick.c.id, rounds, matches: count };
+      }
+    } catch (err) {
+      result.rotation_error = String(err).slice(0, 200);
+    }
+
     // 5) Single-league product: only the Egyptian league is synced and shown.
 
     result.calls = calls;
