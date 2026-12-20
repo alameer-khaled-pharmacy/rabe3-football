@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
     const { data: played } = await admin
       .from('ext_matches')
       .select('home_team_id,home_team_name,home_team_crest,away_team_id,away_team_name,away_team_crest,home_score,away_score')
-      .eq('competition_id', compId).eq('status', 'FINISHED').limit(1000);
+      .eq('competition_id', compId).eq('status', 'FINISHED').eq('season_start', seasonStart).limit(1000);
     type Agg = { id: string; name: string; crest: string | null; p: number; w: number; d: number; l: number; gf: number; ga: number; pts: number };
     const table = new Map<string, Agg>();
     const bump = (id: string, name: string, crest: string | null, gf: number, ga: number) => {
@@ -307,7 +307,7 @@ Deno.serve(async (req) => {
         const { data: played } = await admin
           .from('ext_matches')
           .select('home_team_id,home_team_name,home_team_crest,away_team_id,away_team_name,away_team_crest,home_score,away_score')
-          .eq('competition_id', EGY.compId).eq('status', 'FINISHED').limit(1000);
+          .eq('competition_id', EGY.compId).eq('status', 'FINISHED').eq('season_start', 2026).limit(1000);
         type Agg = { id: string; name: string; crest: string | null; p: number; w: number; d: number; l: number; gf: number; ga: number; pts: number };
         const table = new Map<string, Agg>();
         const bump = (id: string, name: string, crest: string | null, gf: number, ga: number) => {

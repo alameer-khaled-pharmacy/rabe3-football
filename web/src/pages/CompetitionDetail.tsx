@@ -70,7 +70,7 @@ export default function CompetitionDetail() {
         <Link to={`/team/${m.home_team_id}`} className="team-name" style={{ alignItems: 'flex-end', color: 'inherit' }}>
           <span className="ar">{teamPrimary(m.home_team_name, ar[m.home_team_id])}</span>
         </Link>
-        <TeamLogo name={m.home_team_name} url={m.home_team_crest} />
+        <TeamLogo name={teamPrimary(m.home_team_name, ar[m.home_team_id])} url={m.home_team_crest} />
       </div>
       <div style={{ textAlign: 'center' }}>
         <div className={`score-pill ${m.home_score === null ? 'pending' : ''}`}>
@@ -79,7 +79,7 @@ export default function CompetitionDetail() {
         <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>{fmtDate(m.utc_date)}</div>
       </div>
       <div className="team away">
-        <TeamLogo name={m.away_team_name} url={m.away_team_crest} />
+        <TeamLogo name={teamPrimary(m.away_team_name, ar[m.away_team_id])} url={m.away_team_crest} />
         <Link to={`/team/${m.away_team_id}`} className="team-name" style={{ color: 'inherit' }}>
           <span className="ar">{teamPrimary(m.away_team_name, ar[m.away_team_id])}</span>
         </Link>
@@ -92,7 +92,7 @@ export default function CompetitionDetail() {
     <div>
       <div className="hero">
         <div className="row" style={{ gap: 12 }}>
-          {comp?.emblem ? <TeamLogo name={comp.name} url={comp.emblem} /> : null}
+          {comp?.emblem ? <TeamLogo name={comp.name_ar ?? comp.name} url={comp.emblem} /> : null}
           <div>
             <h1 style={{ margin: 0 }}>{comp?.name_ar ?? 'البطولة'}</h1>
             <small style={{ color: 'rgba(255,255,255,.75)' }}>
@@ -155,7 +155,7 @@ export default function CompetitionDetail() {
                   {table.map((r) => (
                     <tr key={r.team_id}>
                       <td>{r.position}</td>
-                      <td className="team-cell"><Link to={`/team/${r.team_id}`} style={{ color: 'inherit' }}><span className="row" style={{ gap: 8 }}><TeamLogo name={r.team_name} url={r.team_crest} /><span className="team-name"><span className="ar">{teamPrimary(r.team_name, ar[r.team_id])}</span></span></span></Link></td>
+                      <td className="team-cell"><Link to={`/team/${r.team_id}`} style={{ color: 'inherit' }}><span className="row" style={{ gap: 8 }}><TeamLogo name={teamPrimary(r.team_name, ar[r.team_id])} url={r.team_crest} /><span className="team-name"><span className="ar">{teamPrimary(r.team_name, ar[r.team_id])}</span></span></span></Link></td>
                       <td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td>
                       <td>{r.goal_difference > 0 ? `+${r.goal_difference}` : r.goal_difference}</td>
                       <td style={{ fontWeight: 900 }}>{r.points}</td>

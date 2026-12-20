@@ -211,7 +211,7 @@ export default function FanHome() {
     <div key={m.id} className="match-row">
       <div className="team home">
         <span style={{ textAlign: 'right' }}>{teamPrimary(m.home_team_name, arMap[m.home_team_id])}</span>
-        <TeamLogo name={m.home_team_name} url={m.home_team_crest} />
+        <TeamLogo name={teamPrimary(m.home_team_name, arMap[m.home_team_id])} url={m.home_team_crest} />
       </div>
       <div style={{ textAlign: 'center' }}>
         <div className={`score-pill ${m.home_score === null ? 'pending' : ''}`}>
@@ -220,7 +220,7 @@ export default function FanHome() {
         <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>{fmtDate(m.utc_date)}</div>
       </div>
       <div className="team away">
-        <TeamLogo name={m.away_team_name} url={m.away_team_crest} />
+        <TeamLogo name={teamPrimary(m.away_team_name, arMap[m.away_team_id])} url={m.away_team_crest} />
         <span>{teamPrimary(m.away_team_name, arMap[m.away_team_id])}</span>
       </div>
       <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--muted)' }}>{compName(maps, m.competition_id, m.competition_name)}{m.matchday ? ` · جولة ${m.matchday}` : ''}</div>
@@ -273,7 +273,7 @@ export default function FanHome() {
                     <td>{r.position}</td>
                     <td className="team-cell">
                       <span className="row" style={{ justifyContent: 'flex-start', gap: 8 }}>
-                        <TeamLogo name={r.team_name} url={r.team_crest} />
+                        <TeamLogo name={teamPrimary(r.team_name, arMap[r.team_id])} url={r.team_crest} />
                         <span>{teamPrimary(r.team_name, arMap[r.team_id])}</span>
                       </span>
                     </td>

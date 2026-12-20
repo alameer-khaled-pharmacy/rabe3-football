@@ -109,7 +109,7 @@ export default function WorldTeam() {
         <span className="team-name" style={{ alignItems: 'flex-end' }}>
           <span className="ar">{teamPrimary(m.home_team_name, ar[m.home_team_id])}</span>
         </span>
-        <TeamLogo name={m.home_team_name} url={m.home_team_crest} />
+        <TeamLogo name={teamPrimary(m.home_team_name, ar[m.home_team_id])} url={m.home_team_crest} />
       </div>
       <div style={{ textAlign: 'center' }}>
         <div className={`score-pill ${m.home_score === null ? 'pending' : ''}`}>
@@ -118,7 +118,7 @@ export default function WorldTeam() {
         <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>{fmtDate(m.utc_date)}</div>
       </div>
       <div className="team away">
-        <TeamLogo name={m.away_team_name} url={m.away_team_crest} />
+        <TeamLogo name={teamPrimary(m.away_team_name, ar[m.away_team_id])} url={m.away_team_crest} />
         <span className="team-name">
           <span className="ar">{teamPrimary(m.away_team_name, ar[m.away_team_id])}</span>
         </span>
@@ -131,7 +131,7 @@ export default function WorldTeam() {
     <div>
       <div className="hero">
         <div className="row" style={{ gap: 14, alignItems: 'center' }}>
-          <TeamLogo name={team.name} url={team.crest} size={64} />
+          <TeamLogo name={teamPrimary(team.name, team.name_ar)} url={team.crest} size={64} />
           <div>
             <h1 style={{ margin: 0 }}>{teamPrimary(team.name, team.name_ar)}</h1>
             {standing && comp ? (
