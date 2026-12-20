@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Card, Empty, ScoreLine, Spinner, TeamLogo } from '../components/ui';
 import { fmtDate, fmtTime, teamPrimary } from '../lib/format';
+import { FD_ATTRIBUTION } from '../lib/about';
 
 interface Match {
   id: string; utc_date: string; status: string; matchday: number | null;
@@ -166,6 +167,9 @@ export default function CompetitionDetail() {
               </table>
             </div>
           ) : <Empty icon="📋" title="الترتيب لسه متحملش" sub="بيتم تحديثه من مزود البيانات" />}
+          {officialTable ? (
+            <p dir="ltr" className="muted" style={{ fontSize: 11, margin: '8px 0 0' }}>{FD_ATTRIBUTION}</p>
+          ) : null}
         </Card>
       ) : null}
     </div>

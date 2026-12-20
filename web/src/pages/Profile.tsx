@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/Auth';
 import { Button, Card, useToast } from '../components/ui';
 import { getNotifyPrefs, notificationsSupported, sendTestNotification, setNotifyPrefs } from '../lib/notify';
+import { APP_VERSION, FD_ATTRIBUTION } from '../lib/about';
 
 export default function Profile() {
   const { profile, signOut } = useAuth();
@@ -79,6 +80,15 @@ export default function Profile() {
           <button className={`chip ${theme === 'dark' ? 'on' : ''}`} onClick={() => switchTheme('dark')}>داكن</button>
           <button className={`chip ${theme === 'light' ? 'on' : ''}`} onClick={() => switchTheme('light')}>فاتح</button>
         </div>
+      </Card>
+
+      <Card>
+        <div className="card-head"><h2>عن التطبيق</h2></div>
+        <div className="row between" style={{ padding: '4px 0' }}>
+          <span>رابـع فوتـبول</span>
+          <small className="muted">الإصدار {APP_VERSION}</small>
+        </div>
+        <p dir="ltr" className="muted" style={{ fontSize: 11, margin: '6px 0 0', textAlign: 'left' }}>{FD_ATTRIBUTION}</p>
       </Card>
 
       <Card>
