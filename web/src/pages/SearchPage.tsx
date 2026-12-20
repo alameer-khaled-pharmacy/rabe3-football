@@ -6,7 +6,7 @@ import { Card, Empty, Input, Spinner, TeamLogo } from '../components/ui';
 interface Team { id: string; name: string; name_ar: string | null; crest: string | null }
 interface Comp { id: string; name: string; name_ar: string | null; emblem: string | null; area_name: string | null }
 interface MRow { id: string; home_team_name: string; away_team_name: string; utc_date: string }
-interface Player { id: string; name: string; photo: string | null; nationality: string | null; position: string | null }
+interface Player { id: string; name: string; name_ar: string | null; photo: string | null; nationality: string | null; nationality_ar: string | null; position: string | null; position_ar: string | null }
 
 export default function SearchPage() {
   const [q, setQ] = useState('');
@@ -102,11 +102,11 @@ export default function SearchPage() {
           {players.map((p) => (
             <div key={p.id} className="row between" style={{ padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
               <span className="row" style={{ gap: 10 }}>
-                <TeamLogo name={p.name} url={p.photo} />
+                <TeamLogo name={p.name_ar ?? p.name} url={p.photo} />
                 <span>
-                  <strong>{p.name}</strong>
+                  <strong>{p.name_ar ?? p.name}</strong>
                   <br />
-                  <small className="muted">{[p.position, p.nationality].filter(Boolean).join(' · ')}</small>
+                  <small className="muted">{[p.position_ar ?? p.position, p.nationality_ar ?? p.nationality].filter(Boolean).join(' · ')}</small>
                 </span>
               </span>
             </div>

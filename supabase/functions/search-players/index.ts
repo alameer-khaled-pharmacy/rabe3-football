@@ -4,6 +4,36 @@ const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
+const AR_NAMES: Record<string, string> = {
+  'mohamed salah': 'محمد صلاح', 'cristiano ronaldo': 'كريستيانو رونالدو', 'lionel messi': 'ليونيل ميسي',
+  'kylian mbappe': 'كيليان مبابي', 'erling haaland': 'إيرلينغ هالاند', 'mohamed elneny': 'محمد النني',
+  'omar marmoush': 'عمر مرموش', 'trezeguet': 'تريزيجيه', 'mostafa mohamed': 'مصطفى محمد',
+  'ramadan sobhi': 'رمضان صبحي', 'ahmed hegazi': 'أحمد حجازي', 'mohamed abou gabal': 'محمد أبو جبل',
+  'achraf hakimi': 'أشرف حكيمي', 'hakim ziyech': 'حكيم زياش', 'yassine bounou': 'ياسين بونو',
+  'riyad mahrez': 'رياض محرز', 'sadio mane': 'ساديو ماني', 'vinicius junior': 'فينيسيوس جونيور',
+  'neymar': 'نيمار', 'kevin de bruyne': 'كيفن دي بروين', 'harry kane': 'هاري كين',
+};
+const AR_POS: Record<string, string> = {
+  'goalkeeper': 'حارس مرمى', 'defender': 'مدافع', 'centre-back': 'قلب دفاع', 'center-back': 'قلب دفاع',
+  'full-back': 'ظهير', 'midfielder': 'لاعب وسط', 'defensive midfielder': 'وسط مدافع',
+  'attacking midfielder': 'صانع ألعاب', 'right winger': 'جناح أيمن', 'left winger': 'جناح أيسر',
+  'winger': 'جناح', 'forward': 'مهاجم', 'centre-forward': 'مهاجم صريح', 'striker': 'مهاجم',
+};
+const AR_COUNTRY: Record<string, string> = {
+  'egypt': 'مصر', 'saudi arabia': 'السعودية', 'morocco': 'المغرب', 'algeria': 'الجزائر', 'tunisia': 'تونس',
+  'libya': 'ليبيا', 'sudan': 'السودان', 'jordan': 'الأردن', 'iraq': 'العراق', 'kuwait': 'الكويت',
+  'qatar': 'قطر', 'united arab emirates': 'الإمارات', 'bahrain': 'البحرين', 'oman': 'عمان', 'lebanon': 'لبنان',
+  'syria': 'سوريا', 'palestine': 'فلسطين', 'yemen': 'اليمن', 'mauritania': 'موريتانيا', 'somalia': 'الصومال',
+  'nigeria': 'نيجيريا', 'ghana': 'غانا', 'senegal': 'السنغال', 'ivory coast': 'ساحل العاج', 'cameroon': 'الكاميرون',
+  'south africa': 'جنوب أفريقيا', 'kenya': 'كينيا', 'uganda': 'أوغندا', 'zambia': 'زامبيا', 'angola': 'أنغولا',
+  'brazil': 'البرازيل', 'argentina': 'الأرجنتين', 'portugal': 'البرتغال', 'spain': 'إسبانيا', 'france': 'فرنسا',
+  'england': 'إنجلترا', 'italy': 'إيطاليا', 'germany': 'ألمانيا', 'netherlands': 'هولندا', 'belgium': 'بلجيكا',
+  'croatia': 'كرواتيا', 'serbia': 'صربيا', 'turkey': 'تركيا', 'russia': 'روسيا', 'ukraine': 'أوكرانيا',
+  'norway': 'النرويج', 'sweden': 'السويد', 'denmark': 'الدنمارك', 'poland': 'بولندا', 'switzerland': 'سويسرا',
+  'austria': 'النمسا', 'greece': 'اليونان', 'scotland': 'اسكتلندا', 'ireland': 'أيرلندا', 'usa': 'أمريكا',
+  'united states': 'أمريكا', 'mexico': 'المكسيك', 'japan': 'اليابان', 'south korea': 'كوريا الجنوبية',
+  'australia': 'أستراليا', 'iran': 'إيران', 'uzbekistan': 'أوزبكستان', 'colombia': 'كولومبيا', 'uruguay': 'أوروغواي',
+};
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
 Deno.serve(async (req) => {
@@ -30,10 +60,12 @@ Deno.serve(async (req) => {
     const rows = list.map((p) => ({
       id: String(p.idPlayer),
       name: p.strPlayer ?? '',
-      name_ar: null,
+      name_ar: AR_NAMES[(p.strPlayer ?? '').toLowerCase()] ?? null,
       photo: p.strCutout ?? p.strThumb ?? null,
       team: p.strTeam ?? null,
       nationality: p.strNationality ?? null,
+      nationality_ar: AR_COUNTRY[String(p.strNationality ?? '').toLowerCase()] ?? null,
+      position_ar: AR_POS[String(p.strPosition ?? '').toLowerCase()] ?? null,
       sport: p.strSport ?? null,
       position: p.strPosition ?? null,
       updated_at: new Date().toISOString(),

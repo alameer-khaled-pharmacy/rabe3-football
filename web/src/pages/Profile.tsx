@@ -10,7 +10,7 @@ export default function Profile() {
   const [prefs, setPrefs] = useState(getNotifyPrefs());
   const [theme, setTheme] = useState(() => localStorage.getItem('rf-theme') ?? 'dark');
 
-  const toggle = (key: 'kickoff' | 'result' | 'schedule') => {
+  const toggle = (key: 'kickoff' | 'result' | 'schedule' | 'results') => {
     const next = { ...prefs, [key]: !prefs[key] };
     setPrefs(next);
     setNotifyPrefs(next);
@@ -48,7 +48,11 @@ export default function Profile() {
               <span>تنبيه تغيير موعد المباراة</span>
               <button className={`chip ${prefs.schedule ? 'on' : ''}`} onClick={() => toggle('schedule')}>{prefs.schedule ? 'مفعّل' : 'مقفول'}</button>
             </div>
-            <p className="muted" style={{ fontSize: 12 }}>تنبيهات الأهداف والكروت والتشكيل مش متاحة من المصدر المجاني.</p>
+            <div className="row between" style={{ padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
+              <span>تنبيه نتيجة مباريات فرقي</span>
+              <button className={`chip ${prefs.results ? 'on' : ''}`} onClick={() => toggle('results')}>{prefs.results ? 'مفعّل' : 'مقفول'}</button>
+            </div>
+            <p className="muted" style={{ fontSize: 12 }}>تنبيهات الأهداف والكروت والتشكيل مش متاحة من المصدر المجاني، وأخبار الفريق كمان مفيش ليها مصدر.</p>
             <Button variant="ghost" size="sm" className="mt" onClick={async () => {
               const ok = await sendTestNotification();
               push(ok ? 'هيوصل إشعار بعد ٨ ثواني' : 'مقدرتش أجدول الإشعار', ok ? 'ok' : 'error');

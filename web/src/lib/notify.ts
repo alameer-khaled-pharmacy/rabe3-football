@@ -14,14 +14,14 @@ export interface ReminderMatch {
 
 export const notificationsSupported = () => Capacitor.isNativePlatform();
 
-export interface NotifyPrefs { kickoff: boolean; result: boolean; schedule: boolean }
+export interface NotifyPrefs { kickoff: boolean; result: boolean; schedule: boolean; results: boolean }
 const PREFS_KEY = 'rf-notify-prefs';
 export const getNotifyPrefs = (): NotifyPrefs => {
   try {
     const raw = localStorage.getItem(PREFS_KEY);
-    if (raw) return { kickoff: true, result: true, schedule: true, ...JSON.parse(raw) };
+    if (raw) return { kickoff: true, result: true, schedule: true, results: true, ...JSON.parse(raw) };
   } catch { /* defaults below */ }
-  return { kickoff: true, result: true, schedule: true };
+  return { kickoff: true, result: true, schedule: true, results: true };
 };
 export const setNotifyPrefs = (p: NotifyPrefs) => localStorage.setItem(PREFS_KEY, JSON.stringify(p));
 
@@ -104,6 +104,41 @@ export async function syncMatchReminders(matches: ReminderMatch[]) {
     return { scheduled: notifications.length };
   } catch {
     return { scheduled: 0 };
+  }
+}
+
+/** Notify once per finished match of a favourite team, based on the data we hold. */
+export async function syncResultNotifications(matches: (ReminderMatch & { home_score?: number | null; away_score?: number | null })[], favIds: string[] = []) {
+  if (!notificationsSupported()) return { sent: 0 };
+  const prefs = getNotifyPrefs();
+  if (!prefs.results) return { sent: 0 };
+  const KEY = 'rf-notified-results';
+  let seen: string[] = [];
+  try { seen = JSON.parse(localStorage.getItem(KEY) ?? '[]'); } catch { seen = []; }
+  const cutoff = Date.now() - 36 * 3600 * 1000;
+  const fresh = matches.filter((m) => {
+    if (m.status !== 'FINISHED') return false;
+    if (!m.utc_date) return false;
+    if (new Date(m.utc_date).getTime() < cutoff) return false;
+    if (seen.includes(m.id)) return false;
+    if (favIds.length && !favIds.some((f) => f === m.id)) return true;
+    return true;
+  }).slice(0, 3);
+  if (!fresh.length) return { sent: 0 };
+  try {
+    await LocalNotifications.schedule({
+      notifications: fresh.map((m) => ({
+        id: idFor(m.id, 41),
+        title: 'انتهت المباراة',
+        body: `${m.home_team_name ?? ''} ${m.home_score ?? ''} - ${m.away_score ?? ''} ${m.away_team_name ?? ''}`.trim(),
+        channelId: MATCH_CHANNEL,
+        smallIcon: 'ic_stat_rabe3',
+      })),
+    });
+    localStorage.setItem(KEY, JSON.stringify([...seen, ...fresh.map((m) => m.id)].slice(-200)));
+    return { sent: fresh.length };
+  } catch {
+    return { sent: 0 };
   }
 }
 

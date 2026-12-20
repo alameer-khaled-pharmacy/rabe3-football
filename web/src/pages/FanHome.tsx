@@ -5,7 +5,7 @@ import { useAuth } from '../context/Auth';
 import { Badge, Button, Card, Empty, Input, ScoreLine, Spinner, TeamLogo, useToast } from '../components/ui';
 import { fmtDate, fmtTime } from '../lib/format';
 import WorldMatches from '../components/WorldMatches';
-import { initNotifications, notificationsSupported, sendTestNotification, syncMatchReminders } from '../lib/notify';
+import { initNotifications, notificationsSupported, sendTestNotification, syncMatchReminders, syncResultNotifications } from '../lib/notify';
 
 interface ExtTeam { id: string; name: string; name_ar?: string | null; crest: string | null }
 interface ExtMatch {
@@ -97,7 +97,7 @@ export default function FanHome() {
       setMatches(rows);
       setFreshness((fresh.data as { last_success_at: string | null; status: string | null }) ?? null);
       if (notificationsSupported()) {
-        void initNotifications().then(() => syncMatchReminders(rows));
+        void initNotifications().then(() => syncMatchReminders(rows)).then(() => syncResultNotifications(rows));
       }
     })();
   }, [favs]);
