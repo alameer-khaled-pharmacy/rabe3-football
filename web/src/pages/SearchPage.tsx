@@ -39,7 +39,7 @@ export default function SearchPage() {
     <div>
       <div className="hero">
         <h1>البحث</h1>
-        <p>اكتب اسم فريق أو دوري، بالعربي أو الإنجليزي.</p>
+        <p>اكتب اسم فريق أو دوري أو دولة، بالعربي أو الإنجليزي.</p>
       </div>
       <Card>
         <Input autoFocus placeholder="اسم الفريق أو الدوري" value={q} onChange={(e) => setQ(e.target.value)} />
