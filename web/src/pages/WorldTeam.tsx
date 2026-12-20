@@ -62,7 +62,7 @@ export default function WorldTeam() {
     }
     setSeasonBusy(true);
     try {
-      const { data, error } = await supabase.functions.invoke('team-season', { body: { teamId: id, season: s } });
+      const { data, error } = await supabase.functions.invoke('team-season', { body: { teamId: id, season: s, leagueId: (standing?.competition_id ?? matches[0]?.competition_id ?? '') } });
       if (error) throw error;
       const res = data as { matches?: number; note?: string; message?: string; error?: string };
       if (res?.error) { setSeasonNote(res.message ?? 'المصدر مشغول، جرّب تاني'); setSeasonBusy(false); return; }

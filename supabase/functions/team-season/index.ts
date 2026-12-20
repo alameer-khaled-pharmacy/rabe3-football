@@ -12,19 +12,26 @@ Deno.serve(async (req) => {
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
   const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
 
-  let body: { teamId?: string; season?: string } = {};
+  let body: { teamId?: string; season?: string; leagueId?: string } = {};
   try { body = await req.json(); } catch { /* ignore */ }
   const teamId = String(body.teamId ?? '');
   const season = String(body.season ?? '');
   if (!/^\d+$/.test(teamId) || !/^\d{4}-\d{4}$/.test(season)) return json({ error: 'bad request' }, 400);
+  const leagueId = String(body.leagueId ?? '');
+  const ids = /^\d+$/.test(leagueId) && leagueId !== teamId ? [leagueId, teamId] : [teamId];
 
   try {
-    const res = await fetch(`https://www.thesportsdb.com/api/v1/json/123/eventsseason.php?id=${teamId}&s=${season}`);
-    if (res.status === 429) return json({ error: 'busy', message: 'المصدر مشغول، جرّب تاني بعد شوية' }, 429);
-    const text = await res.text();
-    if (!text.startsWith('{')) return json({ error: 'provider', message: text.slice(0, 80) }, 502);
-    const data = JSON.parse(text);
-    const events: any[] = data?.events ?? [];
+    let events: any[] = [];
+    for (const sourceId of ids) {
+      const res = await fetch(`https://www.thesportsdb.com/api/v1/json/123/eventsseason.php?id=${sourceId}&s=${season}`);
+      if (res.status === 429) return json({ error: 'busy', message: 'المصدر مشغول، جرّب تاني بعد شوية' }, 429);
+      const text = await res.text();
+      if (!text.startsWith('{')) return json({ error: 'provider', message: text.slice(0, 80) }, 502);
+      const data = JSON.parse(text);
+      events = data?.events ?? [];
+      if (events.length) break;
+      await new Promise((w) => setTimeout(w, 6500));
+    }
     if (!events.length) return json({ ok: true, season, matches: 0, note: 'المصدر مابيرجعش مباريات للموسم ده' });
 
     const teamRows = new Map<string, Record<string, unknown>>();
