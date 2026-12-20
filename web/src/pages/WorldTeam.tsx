@@ -67,8 +67,10 @@ export default function WorldTeam() {
       const res = data as { matches?: number; note?: string; message?: string; error?: string };
       if (res?.error) { setSeasonNote(res.message ?? 'المصدر مشغول، جرّب تاني'); setSeasonBusy(false); return; }
       const { data: rows } = await supabase.from('ext_matches').select('*').or(`home_team_id.eq.${id},away_team_id.eq.${id}`).eq('season_start', start).order('utc_date').limit(80);
-      setMatches((rows as M[]) ?? []);
+      const list = (rows as M[]) ?? [];
+      setMatches(list);
       if (!(res?.matches ?? 0)) setSeasonNote(res?.note ?? 'المصدر مابيرجعش مباريات للموسم ده');
+      else if (!list.length) setSeasonNote('المصدر بيرجع أول ١٥ مباراة من الموسم بس، ومباريات الفريق ده مش فيهم');
     } catch {
       setSeasonNote('مقدرتش أجيب الموسم ده، جرّب تاني');
     }
