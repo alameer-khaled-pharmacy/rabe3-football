@@ -39,7 +39,20 @@ export default function WorldTeam() {
       const map: Record<string, string> = {};
       for (const r of (arRows ?? []) as { id: string; name_ar: string }[]) map[r.id] = r.name_ar;
       setAr(map);
-      setMatches((m.data as M[]) ?? []);
+      const initial = (m.data as M[]) ?? [];
+      if (initial.length) {
+        setMatches(initial);
+      } else {
+        const { data: hist } = await supabase.from('ext_matches').select('*').or(`home_team_id.eq.${id},away_team_id.eq.${id}`).lt('season_start', 2026).order('season_start', { ascending: false }).limit(80);
+        const rows = (hist as M[]) ?? [];
+        if (rows.length) {
+          const latest = Math.max(...rows.map((r) => Number((r as unknown as { season_start: number }).season_start ?? 0)));
+          setSeason(`${latest}-${latest + 1}`);
+          setMatches(rows.filter((r) => Number((r as unknown as { season_start: number }).season_start ?? 0) === latest));
+        } else {
+          setMatches([]);
+        }
+      }
       const st = ((s.data as St[]) ?? [])[0] ?? null;
       setStanding(st);
       if (st) {
@@ -50,19 +63,7 @@ export default function WorldTeam() {
     })();
   }, [id]);
 
-  useEffect(() => {
-    if (!id) return;
-    (async () => {
-      const { data } = await supabase.from('ext_matches').select('season_start').or(`home_team_id.eq.${id},away_team_id.eq.${id}`).not('season_start', 'is', null).order('season_start', { ascending: false }).limit(1);
-      const row = ((data ?? []) as { season_start: number }[])[0];
-      if (row?.season_start && row.season_start !== 2026) {
-        const target = `${row.season_start}-${row.season_start + 1}`;
-        setSeason(target);
-        const { data: rows2 } = await supabase.from('ext_matches').select('*').or(`home_team_id.eq.${id},away_team_id.eq.${id}`).eq('season_start', row.season_start).order('utc_date').limit(80);
-        setMatches((rows2 as M[]) ?? []);
-      }
-    })();
-  }, [id]);
+
 
   const loadSeason = async (s: string) => {
     if (!id || seasonBusy) return;
