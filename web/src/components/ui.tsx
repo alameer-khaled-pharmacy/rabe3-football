@@ -1,3 +1,4 @@
+import { crestsHidden } from '../lib/assets';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 
 /* ---------------- toasts ---------------- */
@@ -95,11 +96,14 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { key:
 export function TeamLogo({ name, url, size }: { name?: string | null; url?: string | null; size?: 'lg' | number }) {
   const cls = typeof size === 'number' ? 'team-logo' : `team-logo ${size ?? ''}`;
   const st = typeof size === 'number' ? { width: size, height: size } : undefined;
-  if (url) return <img className={cls} style={st} src={url} alt={name ?? ''} />;
+  const [failed, setFailed] = useState(false);
   const words = (name ?? '').replace(/[^\u0600-\u06FF\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
   const letters = words.length
     ? words.slice(0, 2).map((w) => (w.replace(/^ال/, '') || w)[0]).join('')
     : '⚽';
+  if (url && !failed && !crestsHidden()) {
+    return <img className={cls} style={st} src={url} alt={name ?? ''} onError={() => setFailed(true)} />;
+  }
   return <div className={cls} style={st}>{letters}</div>;
 }
 
