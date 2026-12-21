@@ -98,9 +98,7 @@ export function TeamLogo({ name, url, size }: { name?: string | null; url?: stri
   const st = typeof size === 'number' ? { width: size, height: size } : undefined;
   const [failed, setFailed] = useState(false);
   const words = (name ?? '').replace(/[^\u0600-\u06FF\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
-  const letters = words.length
-    ? words.slice(0, 2).map((w) => (w.replace(/^ال/, '') || w)[0]).join('')
-    : '⚽';
+  const letters = words.length ? (words[0].replace(/^ال/, '') || words[0])[0] : '⚽';
   if (url && !failed && !crestsHidden()) {
     return <img className={cls} style={st} src={url} alt={name ?? ''} onError={() => setFailed(true)} />;
   }
