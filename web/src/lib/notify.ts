@@ -65,9 +65,14 @@ export async function initNotifications() {
 export async function syncMatchReminders(matches: ReminderMatch[]) {
   if (!notificationsSupported()) return { scheduled: 0 };
   try {
-    const pending = await LocalNotifications.getPending();
-    if (pending.notifications.length) {
-      await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
+    // Cancel only the kickoff reminders we scheduled earlier, so result and
+    // test notifications stay queued.
+    const SCHED_KEY = 'rf-sched-kickoff';
+    let ours: number[] = [];
+    try { ours = JSON.parse(localStorage.getItem(SCHED_KEY) ?? '[]'); } catch { ours = []; }
+    if (ours.length) {
+      await LocalNotifications.cancel({ notifications: ours.map((id) => ({ id })) });
+      localStorage.setItem(SCHED_KEY, '[]');
     }
     const prefs = getNotifyPrefs();
     const now = Date.now();
@@ -100,7 +105,10 @@ export async function syncMatchReminders(matches: ReminderMatch[]) {
         });
       }
     }
-    if (notifications.length) await LocalNotifications.schedule({ notifications });
+    if (notifications.length) {
+      await LocalNotifications.schedule({ notifications });
+      localStorage.setItem(SCHED_KEY, JSON.stringify(notifications.map((n) => n.id)));
+    }
     return { scheduled: notifications.length };
   } catch {
     return { scheduled: 0 };
@@ -143,7 +151,49 @@ export async function syncResultNotifications(matches: (ReminderMatch & { home_s
 }
 
 /** Fires one notification a few seconds from now, for testing on a real phone. */
-export async function sendTestNotification() {
+
+export interface NotifStatus {
+  supported: boolean;
+  display: string;
+  exact: string;
+  pending: number;
+  error?: string;
+}
+
+/** Everything the notifications screen needs to explain why nothing arrives. */
+export async function notifStatus(): Promise<NotifStatus> {
+  if (!notificationsSupported()) return { supported: false, display: 'web', exact: 'n/a', pending: 0 };
+  try {
+    const perm = await LocalNotifications.checkPermissions();
+    let exact = 'unknown';
+    if (Capacitor.getPlatform() === 'android') {
+      try { exact = (await LocalNotifications.checkExactNotificationSetting()).exact_alarm; } catch { exact = 'unknown'; }
+    }
+    const pending = await LocalNotifications.getPending();
+    return { supported: true, display: perm.display, exact, pending: pending.notifications.length };
+  } catch (err) {
+    return { supported: true, display: 'unknown', exact: 'unknown', pending: 0, error: String(err).slice(0, 160) };
+  }
+}
+
+export async function requestNotifPermission() {
+  if (!notificationsSupported()) return 'web';
+  try {
+    const perm = await LocalNotifications.requestPermissions();
+    return perm.display;
+  } catch {
+    return 'unknown';
+  }
+}
+
+/** Opens the Android screen for "Alarms & reminders" (exact alarm permission). */
+export async function openExactAlarmSettings() {
+  if (!notificationsSupported() || Capacitor.getPlatform() !== 'android') return;
+  try { await LocalNotifications.changeExactNotificationSetting(); } catch { /* older Android */ }
+}
+
+/** A few seconds from now, so the phone can be locked while it arrives. */
+export async function sendTestNotification(delaySeconds = 15) {
   if (!notificationsSupported()) return false;
   try {
     await LocalNotifications.schedule({
@@ -153,8 +203,8 @@ export async function sendTestNotification() {
           title: 'إشعار تجريبي',
           body: 'لو وصلت الرسالة دي، الإشعارات شغالة على الموبايل.',
           channelId: MATCH_CHANNEL,
-        smallIcon: 'ic_stat_rabe3',
-          schedule: { at: new Date(Date.now() + 8000), allowWhileIdle: true },
+          smallIcon: 'ic_stat_rabe3',
+          schedule: { at: new Date(Date.now() + delaySeconds * 1000), allowWhileIdle: true },
         },
       ],
     });

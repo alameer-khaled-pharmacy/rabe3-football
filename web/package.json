@@ -13,7 +13,7 @@
     "@capacitor/android": "^9.2.0",
     "@capacitor/cli": "^8.7.1",
     "@capacitor/core": "^9.2.0",
-    "@capacitor/local-notifications": "^7.0.7",
+    "@capacitor/local-notifications": "^9.0.1",
     "@supabase/supabase-js": "^2.120.1",
     "html-to-image": "^1.11.13",
     "react": "^19.3.1",

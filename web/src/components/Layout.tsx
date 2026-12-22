@@ -3,6 +3,8 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import UpdateBanner from './UpdateBanner';
 import brandLogo from '../assets/logo.svg';
 import { useAuth } from '../context/Auth';
+import { supabase } from '../lib/supabase';
+import { initNotifications, notificationsSupported, syncMatchReminders } from '../lib/notify';
 import { initials } from '../lib/format';
 
 const NAV = [
@@ -17,6 +19,27 @@ export default function Layout() {
   const { profile } = useAuth();
   const [theme, setTheme] = useState(() => localStorage.getItem('rf-theme') ?? 'dark');
   const location = useLocation();
+
+  // Schedule reminders for followed teams at every app start, so a reminder
+  // exists even when the user never opens the favourites tab.
+  useEffect(() => {
+    if (!notificationsSupported()) return;
+    (async () => {
+      let favs: { id: string }[] = [];
+      try { favs = JSON.parse(localStorage.getItem('rf-favorite-teams') ?? '[]') ?? []; } catch { favs = []; }
+      if (!favs.length) return;
+      await initNotifications();
+      const ids = favs.map((f) => f.id).join(',');
+      const { data } = await supabase
+        .from('ext_matches')
+        .select('id,utc_date,status,home_team_name,away_team_name')
+        .or(`home_team_id.in.(${ids}),away_team_id.in.(${ids})`)
+        .gte('utc_date', new Date().toISOString())
+        .order('utc_date')
+        .limit(60);
+      await syncMatchReminders((data ?? []) as never);
+    })().catch(() => {});
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

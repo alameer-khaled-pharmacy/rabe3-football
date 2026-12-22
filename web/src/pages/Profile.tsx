@@ -1,14 +1,22 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/Auth';
 import { Button, Card, useToast } from '../components/ui';
-import { getNotifyPrefs, notificationsSupported, sendTestNotification, setNotifyPrefs } from '../lib/notify';
+import {
+  getNotifyPrefs, initNotifications, notifStatus, notificationsSupported, openExactAlarmSettings,
+  requestNotifPermission, sendTestNotification, setNotifyPrefs, type NotifStatus,
+} from '../lib/notify';
 import { APP_VERSION, FD_ATTRIBUTION } from '../lib/about';
 
 export default function Profile() {
   const { profile, signOut } = useAuth();
   const { push } = useToast();
   const [prefs, setPrefs] = useState(getNotifyPrefs());
+  const [nstat, setNstat] = useState<NotifStatus | null>(null);
+  useEffect(() => {
+    if (!notificationsSupported()) return;
+    void notifStatus().then(setNstat);
+  }, []);
   const [theme, setTheme] = useState(() => localStorage.getItem('rf-theme') ?? 'dark');
 
   const toggle = (key: 'kickoff' | 'result' | 'schedule' | 'results') => {
@@ -53,11 +61,46 @@ export default function Profile() {
               <span>تنبيه نتيجة مباريات فرقي</span>
               <button className={`chip ${prefs.results ? 'on' : ''}`} onClick={() => toggle('results')}>{prefs.results ? 'مفعّل' : 'مقفول'}</button>
             </div>
+            <div style={{ marginTop: 10, padding: '10px 0', borderTop: '1px solid var(--border)' }}>
+              <div className="row between" style={{ padding: '4px 0' }}>
+                <span>إذن الإشعارات</span>
+                <small style={{ fontWeight: 800, color: nstat?.display === 'granted' ? 'var(--primary)' : '#c0392b' }}>
+                  {nstat?.display === 'granted' ? 'مفعّل' : nstat?.display === 'denied' ? 'مرفوض' : nstat?.display === 'prompt' ? 'لسه ما اتطلبش' : '—'}
+                </small>
+              </div>
+              <div className="row between" style={{ padding: '4px 0' }}>
+                <span>تنبيهات في الوقت بالظبط</span>
+                <small style={{ fontWeight: 800, color: nstat?.exact === 'granted' ? 'var(--primary)' : '#c0392b' }}>
+                  {nstat?.exact === 'granted' ? 'مسموح' : nstat?.exact === 'denied' ? 'مقفول' : '—'}
+                </small>
+              </div>
+              <div className="row between" style={{ padding: '4px 0' }}>
+                <span>تنبيهات مجدولة على الموبايل</span>
+                <small className="muted">{nstat?.pending ?? 0}</small>
+              </div>
+              {nstat?.error ? <p className="muted" style={{ fontSize: 11 }}>خطأ: {nstat.error}</p> : null}
+              <div className="row wrap mt" style={{ gap: 8 }}>
+                {nstat?.display !== 'granted' ? (
+                  <Button size="sm" onClick={async () => {
+                    const r = await requestNotifPermission();
+                    setNstat(await notifStatus());
+                    push(r === 'granted' ? 'الإشعارات اتفعّلت' : 'الإشعارات لسه مقفولة من إعدادات الموبايل', r === 'granted' ? 'ok' : 'error');
+                  }}>فعّل الإشعارات</Button>
+                ) : null}
+                {nstat?.exact === 'denied' ? (
+                  <Button size="sm" variant="ghost" onClick={async () => { await openExactAlarmSettings(); }}>اسمح بالمنبهات الدقيقة</Button>
+                ) : null}
+                <Button size="sm" variant="ghost" onClick={async () => {
+                  await initNotifications();
+                  const ok = await sendTestNotification(15);
+                  push(ok ? 'هيوصل إشعار بعد ١٥ ثانية — اقفل الشاشة واستنى' : 'مقدرتش أجدول الإشعار', ok ? 'ok' : 'error');
+                }}>جرّب الإشعار</Button>
+              </div>
+              <p className="muted" style={{ fontSize: 11, marginTop: 6 }}>
+                لو الإشعارات مفعّلة ومش بتوصل: من إعدادات الموبايل خلي رابعة «بدون قيود» في استهلاك البطارية، واسمح له بالإشعارات والمنبهات.
+              </p>
+            </div>
             <p className="muted" style={{ fontSize: 12 }}>تنبيهات الأهداف والكروت والتشكيل مش متاحة من المصدر المجاني، وأخبار الفريق كمان مفيش ليها مصدر.</p>
-            <Button variant="ghost" size="sm" className="mt" onClick={async () => {
-              const ok = await sendTestNotification();
-              push(ok ? 'هيوصل إشعار بعد ٨ ثواني' : 'مقدرتش أجدول الإشعار', ok ? 'ok' : 'error');
-            }}>جرّب الإشعار</Button>
           </>
         )}
       </Card>
