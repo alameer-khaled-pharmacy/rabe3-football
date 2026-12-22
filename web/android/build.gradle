@@ -9,6 +9,7 @@ buildscript {
     dependencies {
         classpath 'com.android.tools.build:gradle:8.13.0'
         classpath 'com.google.gms:google-services:4.4.4'
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.20'
 
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files
@@ -16,6 +17,14 @@ buildscript {
 }
 
 apply from: "variables.gradle"
+
+// Capacitor 9 plugins are written in Kotlin; the plugin's own build.gradle expects
+// the Kotlin Gradle plugin to be on the project classpath.
+subprojects { p ->
+    if (p.name == 'capacitor-local-notifications') {
+        p.pluginManager.apply('org.jetbrains.kotlin.android')
+    }
+}
 
 allprojects {
     repositories {
