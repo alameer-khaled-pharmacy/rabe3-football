@@ -116,7 +116,7 @@ export async function syncMatchReminders(matches: ReminderMatch[]) {
 }
 
 /** Notify once per finished match of a favourite team, based on the data we hold. */
-export async function syncResultNotifications(matches: (ReminderMatch & { home_score?: number | null; away_score?: number | null })[], favIds: string[] = []) {
+export async function syncResultNotifications(matches: (ReminderMatch & { home_score?: number | null; away_score?: number | null })[]) {
   if (!notificationsSupported()) return { sent: 0 };
   const prefs = getNotifyPrefs();
   if (!prefs.results) return { sent: 0 };
@@ -129,7 +129,6 @@ export async function syncResultNotifications(matches: (ReminderMatch & { home_s
     if (!m.utc_date) return false;
     if (new Date(m.utc_date).getTime() < cutoff) return false;
     if (seen.includes(m.id)) return false;
-    if (favIds.length && !favIds.some((f) => f === m.id)) return true;
     return true;
   }).slice(0, 3);
   if (!fresh.length) return { sent: 0 };

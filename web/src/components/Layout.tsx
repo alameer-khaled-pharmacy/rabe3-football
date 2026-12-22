@@ -4,7 +4,7 @@ import UpdateBanner from './UpdateBanner';
 import brandLogo from '../assets/logo.svg';
 import { useAuth } from '../context/Auth';
 import { supabase } from '../lib/supabase';
-import { initNotifications, notificationsSupported, syncMatchReminders } from '../lib/notify';
+import { initNotifications, notificationsSupported, syncMatchReminders, syncResultNotifications } from '../lib/notify';
 import { initials } from '../lib/format';
 
 const NAV = [
@@ -38,6 +38,16 @@ export default function Layout() {
         .order('utc_date')
         .limit(60);
       await syncMatchReminders((data ?? []) as never);
+      const since = new Date(Date.now() - 36 * 3600 * 1000).toISOString();
+      const { data: done } = await supabase
+        .from('ext_matches')
+        .select('id,utc_date,status,home_team_name,away_team_name,home_score,away_score')
+        .or(`home_team_id.in.(${ids}),away_team_id.in.(${ids})`)
+        .eq('status', 'FINISHED')
+        .gte('utc_date', since)
+        .order('utc_date', { ascending: false })
+        .limit(10);
+      await syncResultNotifications((done ?? []) as never);
     })().catch(() => {});
   }, []);
 
